@@ -9,7 +9,7 @@ Command line::
 Without paths it validates ``corpus/data/``. Paths may be files or
 directories. Each problem is printed as ``file:line: code: message``, followed
 by a summary. Exit code is 0 when there are no errors, 1 otherwise. Warnings
-(near-duplicates) only fail with ``--strict``.
+(near-duplicates, synthetic entries without features) only fail with ``--strict``.
 """
 
 from __future__ import annotations
@@ -136,6 +136,16 @@ def validate_paths(paths: Iterable[str | Path]) -> list[Issue]:
                 )
             if "\n" in entry.text or "\r" in entry.text:
                 issues.append(Issue(name, lineno, "text-newline", "text contains a line break"))
+            if entry.synthetic and not entry.features:
+                issues.append(
+                    Issue(
+                        name,
+                        lineno,
+                        "no-colloquial-feature",
+                        "synthetic entry has no colloquial feature",
+                        "warning",
+                    )
+                )
 
     groups: dict[tuple[str, str], list[tuple[str, int, Entry]]] = defaultdict(list)
     for item in located:
@@ -175,9 +185,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict", action="store_true", help="treat warnings (near-duplicates) as errors"
     )
+    parser.add_argument(
+        "--ignore",
+        action="append",
+        default=[],
+        metavar="CODE",
+        help="skip issues with this code (repeatable)",
+    )
     args = parser.parse_args(argv)
     paths: list[str | Path] = list(args.paths) or [DEFAULT_DATA_DIR]
-    issues = validate_paths(paths)
+    issues = [i for i in validate_paths(paths) if i.code not in args.ignore]
     for issue in issues:
         print(f"{issue.file}:{issue.line}: {issue.code}: {issue.message}")
     errors = sum(1 for i in issues if i.severity == "error")
