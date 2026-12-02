@@ -147,6 +147,27 @@ def validate_paths(paths: Iterable[str | Path]) -> list[Issue]:
                     )
                 )
 
+    synth_total: dict[str, int] = defaultdict(int)
+    synth_typo: dict[str, int] = defaultdict(int)
+    for name, _lineno, entry in located:
+        if entry.synthetic:
+            synth_total[name] += 1
+            if "typo" in entry.features:
+                synth_typo[name] += 1
+    for name, total in synth_total.items():
+        typos = synth_typo[name]
+        if typos * 3 < total:
+            issues.append(
+                Issue(
+                    name,
+                    0,
+                    "low-typo-ratio",
+                    f"only {typos} of {total} synthetic entries ({typos / total:.0%}) "
+                    "have 'typo'; at least one third is expected",
+                    "warning",
+                )
+            )
+
     groups: dict[tuple[str, str], list[tuple[str, int, Entry]]] = defaultdict(list)
     for item in located:
         groups[("id", item[2].id)].append(item)

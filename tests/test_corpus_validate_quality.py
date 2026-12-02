@@ -45,4 +45,73 @@ def test_cli_output_and_strict(tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert main([str(f)]) == 0
     assert f"{f}:1: no-colloquial-feature:" in capsys.readouterr().out
     assert main(["--strict", str(f)]) == 1
-    assert main(["--strict", "--ignore", "no-colloquial-feature", str(f)]) == 0
+    assert (
+        main(
+            [
+                "--strict",
+                "--ignore",
+                "no-colloquial-feature",
+                "--ignore",
+                "low-typo-ratio",
+                str(f),
+            ]
+        )
+        == 0
+    )
+
+
+def _write_many(path: Path, rows: list[tuple[bool, list[str]]]) -> Path:
+    first = sorted(Path("corpus/data").glob("*.jsonl"))[0]
+    base = json.loads(first.read_text(encoding="utf-8").splitlines()[0])
+    lines = []
+    for n, (synthetic, features) in enumerate(rows):
+        data = dict(base, id=f"oye-{9100 + n}", text=f"frase de prueba {chr(97 + n)}")
+        data.update(features=features, synthetic=synthetic)
+        lines.append(json.dumps(data, ensure_ascii=False))
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+def _ratio_issues(path: Path) -> list[str]:
+    return [i.message for i in validate_paths([path]) if i.code == "low-typo-ratio"]
+
+
+def test_typo_ratio_exactly_one_third_does_not_warn(tmp_path: Path) -> None:
+    f = _write_many(
+        tmp_path / "a.jsonl",
+        [(True, ["typo"]), (True, ["slang"]), (True, ["slang"])],
+    )
+    assert _ratio_issues(f) == []
+
+
+def test_typo_ratio_below_one_third_warns_with_proportion(tmp_path: Path) -> None:
+    f = _write_many(
+        tmp_path / "a.jsonl",
+        [(True, ["typo"]), (True, ["slang"]), (True, ["slang"]), (True, ["slang"])],
+    )
+    msgs = _ratio_issues(f)
+    assert len(msgs) == 1
+    assert "1 of 4" in msgs[0]
+    issue = next(i for i in validate_paths([f]) if i.code == "low-typo-ratio")
+    assert issue.severity == "warning"
+
+
+def test_typo_ratio_ignores_real_entries(tmp_path: Path) -> None:
+    f = _write_many(
+        tmp_path / "a.jsonl",
+        [(True, ["typo"]), (False, []), (False, []), (False, [])],
+    )
+    assert _ratio_issues(f) == []
+
+
+def test_typo_ratio_without_synthetic_entries_does_not_warn(tmp_path: Path) -> None:
+    f = _write_many(tmp_path / "a.jsonl", [(False, []), (False, [])])
+    assert _ratio_issues(f) == []
+
+
+def test_missing_opening_question_mark_is_not_a_rule(tmp_path: Path) -> None:
+    f = _write_many(tmp_path / "a.jsonl", [(True, ["typo"])])
+    raw = json.loads(f.read_text(encoding="utf-8"))
+    raw["text"] = "que tal estas?"
+    f.write_text(json.dumps(raw, ensure_ascii=False) + "\n", encoding="utf-8")
+    assert validate_paths([f]) == []
