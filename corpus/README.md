@@ -54,6 +54,15 @@ Duplicates:
 
 Warnings do not change the exit code unless you pass `--strict`, which treats them as errors.
 
+Quality rules (both are warnings, so they fail only with `--strict`):
+
+- `no-colloquial-feature`: a synthetic entry has an empty `features` list, so it is not colloquial.
+- `low-typo-ratio`: in a file, fewer than one third of the synthetic entries carry `typo`.
+
+A missing opening `¿` is the norm in real chat, so the validator never asks for it: it is optional.
+
+To skip a rule, pass `--ignore CODE` (repeatable), e.g. `python -m corpus.validate --strict --ignore low-typo-ratio`.
+
 This validator is the basis of the next milestone, a CI check. That workflow will be staged in `ci/`
 and noted in `NOTES.md` for the author to move into place.
 See [docs/corpus-ci.md](../docs/corpus-ci.md) for what it checks and how to run it locally.

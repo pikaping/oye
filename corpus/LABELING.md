@@ -65,6 +65,18 @@ A question or exclamation lacking the opening `¿` or `¡`.
 - Positive: `A que hora abris mañana?`, `gracias por todo!`.
 - Borderline: if the text has no question at all, do not label. If the opening mark is present, do not label, even if the closing one is missing.
 
+## Quality rules checked by the validator
+
+`python -m corpus.validate` applies two rules to synthetic entries. Both are warnings and fail with `--strict`.
+
+- `no-colloquial-feature`: every synthetic phrase needs at least one feature. Do not write standard,
+  complete phrases such as a customer-service manual would.
+- `low-typo-ratio`: at least one third of the synthetic entries in a file must carry `typo`
+  (omitted accents, changed letters, no capitals, no opening marks).
+
+The opening `¿` is optional: real chat rarely uses it, so its absence is never a problem.
+Use `--ignore CODE` to skip a rule when you have a good reason.
+
 ## Intents
 
 Intents used in `corpus/data` (snake_case):
