@@ -83,12 +83,15 @@ Intents used in `corpus/data` (snake_case):
 
 - `book_appointment`
 - `cancel_order`
+- `change_address`
 - `check_balance`
 - `complaint`
 - `farewell`
 - `greeting`
+- `invoice_request`
 - `opening_hours`
 - `payment_failed`
+- `refund_status`
 - `reset_password`
 - `return_item`
 - `talk_to_human`

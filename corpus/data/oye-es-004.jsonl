@@ -1,0 +1,80 @@
+{"id": "oye-0141", "text": "causa mi pedido sigue en camino hace tres dias, donde esta pe", "intent": "track_order", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0142", "text": "Oye, el motorizado nunca llego con mi paquete, qué pasó?", "intent": "track_order", "region": "es-PE", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0143", "text": "ya pe, por dónde anda mi pedido nomás?", "intent": "track_order", "region": "es-PE", "features": ["filler", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0144", "text": "mi pedido dice entregado y no me llego ni mierda", "intent": "track_order", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0145", "text": "Pagué con Yape y me sale q el pago fallo, qué roche", "intent": "payment_failed", "region": "es-PE", "features": ["abbreviation", "code-switching", "slang", "typo"], "synthetic": true}
+{"id": "oye-0146", "text": "la tarjeta me la rechaza una y otra vez causa, pero tengo saldo", "intent": "payment_failed", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0147", "text": "Me descontaron la plata pero la web dice pago pendiente, qué paso?", "intent": "payment_failed", "region": "es-PE", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0148", "text": "no me pasa el pago con visa, sale error 500 nomas", "intent": "payment_failed", "region": "es-PE", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0149", "text": "quiero cambiar la direccion del envio, puse mal el depa", "intent": "change_address", "region": "es-PE", "features": ["abbreviation", "typo"], "synthetic": true}
+{"id": "oye-0150", "text": "Hola, me mandan mi boleta del pedido? no me llegó al correo", "intent": "invoice_request", "region": "es-PE", "features": ["filler", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0151", "text": "ayer me devolvieron la plata? no veo nada en mi cuenta pe", "intent": "refund_status", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0152", "text": "oe y mi reembolso cuándo cae, ya pasó una semana", "intent": "refund_status", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0153", "text": "epa, mi pedido donde esta?? tiene como una semana", "intent": "track_order", "region": "es-VE", "features": ["repeated-punctuation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0154", "text": "Chamo el paquete no llega y ya me dijeron que salía hoy, qué pasó?", "intent": "track_order", "region": "es-VE", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0155", "text": "mi pana, el delivery se perdió o qué? nadie contesta", "intent": "track_order", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0156", "text": "el seguimiento lleva dias en el mismo sitio, qué vaina es esa", "intent": "track_order", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0157", "text": "no me deja pagar con pago movil, me sale error y ya lo intente 4 veces, qué hago?", "intent": "payment_failed", "region": "es-VE", "features": ["missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0158", "text": "me cobraron dos veces con el banesco, ayuda pues", "intent": "payment_failed", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0159", "text": "el pago con zelle no se reflejo y ya mande el comprobante", "intent": "payment_failed", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0160", "text": "coño la tarjeta me da error siempre, ya me tiene harto", "intent": "payment_failed", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0161", "text": "chamo, me mudé donde mi tía y el pedido va pa la otra casa, cámbialo pues", "intent": "change_address", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0162", "text": "chamo la factura salió con otro rif, me la pueden arreglar?", "intent": "invoice_request", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0163", "text": "Y mi reembolso pa cuándo, ya van dos semanas ps", "intent": "refund_status", "region": "es-VE", "features": ["abbreviation", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0164", "text": "mano el dinero lo devuelven o hay que esperar mil años", "intent": "refund_status", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0165", "text": "Bo, mi pedido sigue sin llegar, dónde anda?", "intent": "track_order", "region": "es-UY", "features": ["filler", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0166", "text": "el paquete figura en camino hace una banda y nada", "intent": "track_order", "region": "es-UY", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0167", "text": "ta, pero el envio tendria que haber llegado ayer no?", "intent": "track_order", "region": "es-UY", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0168", "text": "che el seguimiento no me carga, me tira error", "intent": "track_order", "region": "es-UY", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0169", "text": "no me deja pagar con la OCA, me da error y no se por qué", "intent": "payment_failed", "region": "es-UY", "features": ["abbreviation", "code-switching", "typo"], "synthetic": true}
+{"id": "oye-0170", "text": "bo, me descontaron la plata y el pedido ni aparece, ta raro eso, no?", "intent": "payment_failed", "region": "es-UY", "features": ["slang", "typo", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0171", "text": "la tarjeta me la rebota y tengo plata, está complicado", "intent": "payment_failed", "region": "es-UY", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0172", "text": "pagué por Abitab y sigue figurando como impago, ta loco", "intent": "payment_failed", "region": "es-UY", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0173", "text": "ta, puse mal el apto en la dirección, lo podés cambiar?", "intent": "change_address", "region": "es-UY", "features": ["abbreviation", "slang", "typo", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0174", "text": "Me mandan la factura con RUT? no me la mandaron", "intent": "invoice_request", "region": "es-UY", "features": ["abbreviation", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0175", "text": "bo, y la plata de la devolución cuándo la acreditan? ya van dos semanas ta", "intent": "refund_status", "region": "es-UY", "features": ["filler", "slang", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0176", "text": "ya mandé el producto de vuelta y nada de plata, ta bárbaro eh, cuándo me pagan?", "intent": "refund_status", "region": "es-UY", "features": ["slang", "typo", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0177", "text": "parce, mi pedido no ha llegado y ya van cuatro días, qué pasa?", "intent": "track_order", "region": "es-CO", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0178", "text": "Oiga, el domiciliario nunca apareció, qué pasó con mi paquete", "intent": "track_order", "region": "es-CO", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0179", "text": "la guia dice en reparto pero nada q llega, qué chimba", "intent": "track_order", "region": "es-CO", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0180", "text": "mi paquete esta perdido o que? nadie me da razón", "intent": "track_order", "region": "es-CO", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0181", "text": "me sale error cuando pago por PSE, ya probé dos veces, qué hago?", "intent": "payment_failed", "region": "es-CO", "features": ["abbreviation", "missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0182", "text": "Parce me debitaron la plata y el pedido no aparece, qué pasó?", "intent": "payment_failed", "region": "es-CO", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0183", "text": "la tarjeta no pasa, qué pena pero es que no sé qué hacer", "intent": "payment_failed", "region": "es-CO", "features": ["filler", "typo"], "synthetic": true}
+{"id": "oye-0184", "text": "no me deja pagar con nequi, se queda pegado", "intent": "payment_failed", "region": "es-CO", "features": ["code-switching", "slang", "typo"], "synthetic": true}
+{"id": "oye-0185", "text": "ay parce, le puse mal el barrio al pedido, será que me lo cambian?", "intent": "change_address", "region": "es-CO", "features": ["slang", "typo", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0186", "text": "oiga y la plata de la devolución cuándo me la consignan?", "intent": "refund_status", "region": "es-CO", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0187", "text": "Oye, mi pedido no llega y ya pasaron como cinco días po, qué onda?", "intent": "track_order", "region": "es-CL", "features": ["filler", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0188", "text": "el paquete sale en camino hace rato, qué onda con eso", "intent": "track_order", "region": "es-CL", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0189", "text": "wn el seguimiento me dice entregado y no he recibido na", "intent": "track_order", "region": "es-CL", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0190", "text": "cachai que no puedo ver dónde va mi pedido, la página no abre", "intent": "track_order", "region": "es-CL", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0191", "text": "no me deja pagar con la redcompra, sale error po", "intent": "payment_failed", "region": "es-CL", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0192", "text": "Me cobraron dos veces la weá, me ayudan porfa?", "intent": "payment_failed", "region": "es-CL", "features": ["abbreviation", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0193", "text": "la tarjeta me sale rechazada y tengo lucas en la cuenta", "intent": "payment_failed", "region": "es-CL", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0194", "text": "el pago quedó pendiente y ya me descontaron, qué paso?", "intent": "payment_failed", "region": "es-CL", "features": ["missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0195", "text": "cachai que puse mal la comuna en el envío po, se puede cambiar?", "intent": "change_address", "region": "es-CL", "features": ["slang", "typo", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0196", "text": "oye, la boleta me salió sin el rut, la puedo pedir de nuevo?", "intent": "invoice_request", "region": "es-CL", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0197", "text": "oye, mi pedido sigue sin llegar, qué pasó, ya ni la amuelas", "intent": "track_order", "region": "es-MX", "features": ["filler", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0198", "text": "Qué onda con mi paquete, dice en camino desde el lunes", "intent": "track_order", "region": "es-MX", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0199", "text": "el repartidor dijo q ya vino y nadie llegó, neta", "intent": "track_order", "region": "es-MX", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0200", "text": "no mames, el rastreo no carga, ni idea dónde esta mi pedido", "intent": "track_order", "region": "es-MX", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0201", "text": "Me aparece error al pagar con tarjeta, qué pedo", "intent": "payment_failed", "region": "es-MX", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0202", "text": "ya me cobraron en el banco pero el pedido sigue sin pagar, wey", "intent": "payment_failed", "region": "es-MX", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0203", "text": "no pasa el pago con OXXO, me dice q expiró", "intent": "payment_failed", "region": "es-MX", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0204", "text": "o sea, güey, me equivoqué de colonia, no se puede cambiar o qué?", "intent": "change_address", "region": "es-MX", "features": ["filler", "slang", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0205", "text": "oye y mi reembolso pa cuándo, ya es mucho tiempo", "intent": "refund_status", "region": "es-MX", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0206", "text": "che, mi pedido no llega más, dónde anda?", "intent": "track_order", "region": "es-AR", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0207", "text": "el correo dice que estuvieron y yo estaba en casa, qué quilombo", "intent": "track_order", "region": "es-AR", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0208", "text": "Boludo el envio figura en camino hace una semana, qué onda?", "intent": "track_order", "region": "es-AR", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0209", "text": "no me anda el seguimiento, sale un error raro", "intent": "track_order", "region": "es-AR", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0210", "text": "Intento pagar con mercadopago y me tira error, qué onda", "intent": "payment_failed", "region": "es-AR", "features": ["code-switching", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0211", "text": "me rebotó la tarjeta y tengo plata, no entiendo nada", "intent": "payment_failed", "region": "es-AR", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0212", "text": "me debitaron dos veces y el pedido ni aparece, qué bajón", "intent": "payment_failed", "region": "es-AR", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0213", "text": "uy, me mandé una con el piso de la dirección, lo arreglás antes de que salga?", "intent": "change_address", "region": "es-AR", "features": ["slang", "typo", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0214", "text": "necesito la factura A, no me llegó por mail", "intent": "invoice_request", "region": "es-AR", "features": ["abbreviation", "typo"], "synthetic": true}
+{"id": "oye-0215", "text": "tío, mi pedido lleva días sin moverse, qué pasa", "intent": "track_order", "region": "es-ES", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0216", "text": "Me sale error al pagar con bizum, qué movida es esta?", "intent": "payment_failed", "region": "es-ES", "features": ["code-switching", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0217", "text": "me han cobrado dos veces, vaya tela", "intent": "payment_failed", "region": "es-ES", "features": ["slang"], "synthetic": true}
+{"id": "oye-0218", "text": "oye, necesito cambiar la dirección que me he liado con el piso", "intent": "change_address", "region": "es-ES", "features": ["filler", "typo"], "synthetic": true}
+{"id": "oye-0219", "text": "mándame la factura porfa, que no me ha llegado al correo", "intent": "invoice_request", "region": "es-ES", "features": ["abbreviation", "typo"], "synthetic": true}
+{"id": "oye-0220", "text": "y el dinero de la devolución cuándo lo ingresan, o qué", "intent": "refund_status", "region": "es-ES", "features": ["filler", "typo"], "synthetic": true}
