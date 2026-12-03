@@ -71,6 +71,23 @@ This validator is the basis of the next milestone, a CI check. That workflow wil
 and noted in `NOTES.md` for the author to move into place.
 See [docs/corpus-ci.md](../docs/corpus-ci.md) for what it checks and how to run it locally.
 
+## Region coverage
+
+The corpus has 300 entries. Counts per region (`python -m corpus.validate` prints the same summary):
+
+| Region    | Entries | Share |
+|-----------|--------:|------:|
+| `es-ES`   | 77 | 26% |
+| `es-MX`   | 40 | 13% |
+| `es-AR`   | 35 | 12% |
+| `es-CL`   | 35 | 12% |
+| `es-CO`   | 35 | 12% |
+| `es-PE`   | 26 | 9% |
+| `es-UY`   | 26 | 9% |
+| `es-VE`   | 26 | 9% |
+| `neutral` | 0 | 0% |
+| **Total** | **300** | 100% |
+
 ## Labeling
 
 See the [labeling guide](LABELING.md) for feature criteria, intents, regions and anonymization rules.
