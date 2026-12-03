@@ -1,0 +1,80 @@
+{"id": "oye-0221", "text": "pucha, mi pedido sigue sin llegar, ya van como cinco dias", "intent": "track_order", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0222", "text": "causa me cobraron dos veces en la tarjeta, q hago", "intent": "payment_failed", "region": "es-PE", "features": ["abbreviation", "slang"], "synthetic": true}
+{"id": "oye-0223", "text": "oe necesito mi boleta pe, no me la mandaron", "intent": "invoice_request", "region": "es-PE", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0224", "text": "ya pe, cancela mi pedido nomas, se demora mucho", "intent": "cancel_order", "region": "es-PE", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0225", "text": "mi plata de la devolucion cuando vuelve a mi cuenta pe?", "intent": "refund_status", "region": "es-PE", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0226", "text": "a que hora abren los sabados, causa?", "intent": "opening_hours", "region": "es-PE", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0227", "text": "ya pe, pasame con un asesor de carne y hueso, el robot no entiende nada", "intent": "talk_to_human", "region": "es-PE", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0228", "text": "se me olvidó la clave y no me llega el link al correo, q roche", "intent": "reset_password", "region": "es-PE", "features": ["abbreviation", "slang"], "synthetic": true}
+{"id": "oye-0229", "text": "me mude de casa, ahora vivo en otro distrito, cambialo pe", "intent": "change_address", "region": "es-PE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0230", "text": "mi celular llegó chancado, q roche, quiero devolverlo", "intent": "return_item", "region": "es-PE", "features": ["abbreviation", "slang"], "synthetic": true}
+{"id": "oye-0231", "text": "hola causa, buenas tardes", "intent": "greeting", "region": "es-PE", "features": ["slang"], "synthetic": true}
+{"id": "oye-0232", "text": "chau pe, gracias por la mano, nos vemos", "intent": "farewell", "region": "es-PE", "features": ["slang"], "synthetic": true}
+{"id": "oye-0233", "text": "el delibery llego friazo y tardisimo, una vergüenza...", "intent": "complaint", "region": "es-PE", "features": ["ellipsis", "slang", "typo"], "synthetic": true}
+{"id": "oye-0234", "text": "kiero sacar cita pal martes en la tarde, hay cupo?", "intent": "book_appointment", "region": "es-PE", "features": ["missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0235", "text": "chamo, mi pedido lleva una semana en camino, donde esta esa vaina", "intent": "track_order", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0236", "text": "pana el pago me salió rechazado y ya me descontaron los reales", "intent": "payment_failed", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0237", "text": "vale, me mandas la factura al correo? porfa", "intent": "invoice_request", "region": "es-VE", "features": ["abbreviation", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0238", "text": "cancela eso ya, chamo, que me tardé burda esperando", "intent": "cancel_order", "region": "es-VE", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0239", "text": "y el reembolso pa cuando, mi pana?", "intent": "refund_status", "region": "es-VE", "features": ["abbreviation", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0240", "text": "vale chamo, mañana abren temprano o como es la vaina?", "intent": "opening_hours", "region": "es-VE", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0241", "text": "ay chamo pasame con alguien de verdad, ese bot no sirve pa nada", "intent": "talk_to_human", "region": "es-VE", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0242", "text": "no recuerdo la clave y el correo de recuperacion no llega, qué molleja", "intent": "reset_password", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0243", "text": "me mude ahorita y necesito poner la direccion nueva, como hago?", "intent": "change_address", "region": "es-VE", "features": ["diminutive", "missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0244", "text": "el zapato me llegó roto, quiero devolverlo, no joda", "intent": "return_item", "region": "es-VE", "features": ["slang"], "synthetic": true}
+{"id": "oye-0245", "text": "cuanto me queda en la cuenta, pana", "intent": "check_balance", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0246", "text": "epa chamo, buenas", "intent": "greeting", "region": "es-VE", "features": ["slang"], "synthetic": true}
+{"id": "oye-0247", "text": "ya chamo, grasias por todo, nos vemos", "intent": "farewell", "region": "es-VE", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0248", "text": "esto es una arrechera, pague y nadie me responde!!", "intent": "complaint", "region": "es-VE", "features": ["repeated-punctuation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0249", "text": "bo, el pedido nada todavia, capaz que se perdió", "intent": "track_order", "region": "es-UY", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0250", "text": "ta, me rechazaron la tarjeta y no entiendo por qué, tenés idea?", "intent": "payment_failed", "region": "es-UY", "features": ["filler", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0251", "text": "necesito la factura con rut, me la podes mandar?", "intent": "invoice_request", "region": "es-UY", "features": ["missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0252", "text": "dale cancelame el pedido, ya fue", "intent": "cancel_order", "region": "es-UY", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0253", "text": "y la plata de la devolucion cuando me la ponen, bo?", "intent": "refund_status", "region": "es-UY", "features": ["filler", "missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0254", "text": "el sabado abren de mañana ta? o recien a la tarde?", "intent": "opening_hours", "region": "es-UY", "features": ["filler", "missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0255", "text": "ta, pasame con alguien q sea persona, el bot no me da bola ni a palos", "intent": "talk_to_human", "region": "es-UY", "features": ["abbreviation", "filler", "slang"], "synthetic": true}
+{"id": "oye-0256", "text": "ta, me olvide la contraseña y el mail pa cambiarla no llega nunca", "intent": "reset_password", "region": "es-UY", "features": ["abbreviation", "filler", "typo"], "synthetic": true}
+{"id": "oye-0257", "text": "el buzo vino re chico, lo quiero devolver", "intent": "return_item", "region": "es-UY", "features": ["slang"], "synthetic": true}
+{"id": "oye-0258", "text": "cuánto me queda en la cuenta, bo", "intent": "check_balance", "region": "es-UY", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0259", "text": "buenaz guri, todo bien?", "intent": "greeting", "region": "es-UY", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0260", "text": "ta bien, gracias, nos vemos", "intent": "farewell", "region": "es-UY", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0261", "text": "un desastre el servicio, re mal atendido...", "intent": "complaint", "region": "es-UY", "features": ["ellipsis", "slang"], "synthetic": true}
+{"id": "oye-0262", "text": "quiero agendar pal juebes a la tarde, hay lugar?", "intent": "book_appointment", "region": "es-UY", "features": ["missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0263", "text": "oye po, mi pedido no ha llegado, cachai que lleva dias", "intent": "track_order", "region": "es-CL", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0264", "text": "oye me rechazaron el pago y ya me descontaron la luca, qué lata po", "intent": "payment_failed", "region": "es-CL", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0265", "text": "necesito la boleta pa hoy altiro, me la mandai?", "intent": "invoice_request", "region": "es-CL", "features": ["abbreviation", "missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0266", "text": "cancela el pedido nomas, ya no lo quiero po", "intent": "cancel_order", "region": "es-CL", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0267", "text": "y la devolución cuando llega po, weón?", "intent": "refund_status", "region": "es-CL", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0268", "text": "abren hoy dia po? hasta que hora atienden", "intent": "opening_hours", "region": "es-CL", "features": ["filler", "missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0269", "text": "pasame con un ejecutivo po, el robot es fome", "intent": "talk_to_human", "region": "es-CL", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0270", "text": "no me acuerdo de la clave po, y no llega el correo pa cambiarla, que lata", "intent": "reset_password", "region": "es-CL", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0271", "text": "el pantalon llego malo, lo quiero devolver al tiro", "intent": "return_item", "region": "es-CL", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0272", "text": "chao po, grax, quedo bacan", "intent": "farewell", "region": "es-CL", "features": ["filler", "slang", "typo"], "synthetic": true}
+{"id": "oye-0273", "text": "parce, mi pedido no llega y ya van cuatro dias, que pena pero necesito saber", "intent": "track_order", "region": "es-CO", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0274", "text": "uy parce me salió rechazado el pago y me quitaron la plata", "intent": "payment_failed", "region": "es-CO", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0275", "text": "me regalas la factura al correo porfa, q no m llego", "intent": "invoice_request", "region": "es-CO", "features": ["abbreviation", "typo"], "synthetic": true}
+{"id": "oye-0276", "text": "cancele ese pedido ya, parce, que se demoró mucho", "intent": "cancel_order", "region": "es-CO", "features": ["slang"], "synthetic": true}
+{"id": "oye-0277", "text": "pilas con mi reembolso, cuando me llega la plata?", "intent": "refund_status", "region": "es-CO", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0278", "text": "parce y mañana desde qué horas atienden?", "intent": "opening_hours", "region": "es-CO", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0279", "text": "uy parce, el robot no entiende nada, mejor me pasa con un asesor de una, qué rabia", "intent": "talk_to_human", "region": "es-CO", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0280", "text": "no me acuerdo de la contraseña y no me llega el link, qué vaina", "intent": "reset_password", "region": "es-CO", "features": ["slang"], "synthetic": true}
+{"id": "oye-0281", "text": "necesito agendar una citica para el viernes en la mañana, hay espacio?", "intent": "book_appointment", "region": "es-CO", "features": ["diminutive", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0282", "text": "che, el envio tendria que haber llegado el lunes y nada, que onda?", "intent": "track_order", "region": "es-AR", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0283", "text": "me rechazaron la tarjeta y encima me sacaron la guita, un quilombo", "intent": "payment_failed", "region": "es-AR", "features": ["slang"], "synthetic": true}
+{"id": "oye-0284", "text": "mandame la factura al mail porfa, che", "intent": "invoice_request", "region": "es-AR", "features": ["abbreviation", "slang"], "synthetic": true}
+{"id": "oye-0285", "text": "pará, cancelame el pedido que me equivoqué de talle", "intent": "cancel_order", "region": "es-AR", "features": ["filler", "slang"], "synthetic": true}
+{"id": "oye-0286", "text": "y la plata de la devolución cuándo me la acreditan, boludo?", "intent": "refund_status", "region": "es-AR", "features": ["missing-opening-mark", "slang"], "synthetic": true}
+{"id": "oye-0287", "text": "che mañana abris temprano o como siempre?", "intent": "opening_hours", "region": "es-AR", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0288", "text": "dejame de bots, quiero hablar con un humano ya, no entiende un carajo", "intent": "talk_to_human", "region": "es-AR", "features": ["slang"], "synthetic": true}
+{"id": "oye-0289", "text": "neta güey ya van cinco dias y mi paquete ni sus luces, q onda", "intent": "track_order", "region": "es-MX", "features": ["abbreviation", "slang", "typo"], "synthetic": true}
+{"id": "oye-0290", "text": "neta me rechazaron el pago y ya me cobraron, qué poca madre", "intent": "payment_failed", "region": "es-MX", "features": ["slang"], "synthetic": true}
+{"id": "oye-0291", "text": "ahorita necesito la factura con RFC, me la mandas?", "intent": "invoice_request", "region": "es-MX", "features": ["diminutive", "missing-opening-mark"], "synthetic": true}
+{"id": "oye-0292", "text": "ándale cancela ese pedido, ya no lo quiero", "intent": "cancel_order", "region": "es-MX", "features": ["slang"], "synthetic": true}
+{"id": "oye-0293", "text": "y el reembolso cuándo me cae, no manches", "intent": "refund_status", "region": "es-MX", "features": ["slang"], "synthetic": true}
+{"id": "oye-0294", "text": "oye güey, mañana si abren o es dia feriado?", "intent": "opening_hours", "region": "es-MX", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0295", "text": "chale, este bot no entiende, pásame con alguien real porfa", "intent": "talk_to_human", "region": "es-MX", "features": ["abbreviation", "slang"], "synthetic": true}
+{"id": "oye-0296", "text": "tío llevo una semana esperando el paquete y ni rastro, que pasa?", "intent": "track_order", "region": "es-ES", "features": ["missing-opening-mark", "slang", "typo"], "synthetic": true}
+{"id": "oye-0297", "text": "joder me han cobrao dos veces y no me deja pagar d nuevo", "intent": "payment_failed", "region": "es-ES", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0298", "text": "oye, hay algun humano por ahi? q el bot no se entera de na", "intent": "talk_to_human", "region": "es-ES", "features": ["abbreviation", "filler", "missing-opening-mark", "typo"], "synthetic": true}
+{"id": "oye-0299", "text": "he perdido la contraseña y no me llega el corrreo, vaya tela", "intent": "reset_password", "region": "es-ES", "features": ["slang", "typo"], "synthetic": true}
+{"id": "oye-0300", "text": "me flipa que cierren a las dos, otra vez sin poder ir, ostras...", "intent": "complaint", "region": "es-ES", "features": ["ellipsis", "slang"], "synthetic": true}

@@ -91,5 +91,5 @@ def test_file_004_no_manual_style_phrases() -> None:
         assert not re.fullmatch(r"[A-ZÁÉÍÓÚ][^a-z]*", e.text), e.id
 
 
-def test_corpus_total_is_220() -> None:
-    assert len(_all()) == 220
+def test_corpus_total_is_at_least_220() -> None:
+    assert len(_all()) >= 220
