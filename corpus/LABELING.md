@@ -99,8 +99,16 @@ and be added to this list in the same change.
 
 ## Region format
 
-`region` is a BCP 47-style tag: `es-` plus the ISO country code, e.g. `es-ES`, `es-MX`, `es-AR`, `es-CO`, `es-CL`.
-Use `neutral` when the phrase has no regional marker. Label the region of the speaker, not of the topic.
+`region` is a closed set: `es-ES`, `es-MX`, `es-AR`, `es-CO`, `es-CL`, `es-PE`, `es-VE`, `es-UY` or `neutral`.
+Any other value (for example `es-BO` or `es-mx`) makes the validator fail with `unknown region`.
+To add a region, extend the `region` enum in `schema.json` and this list in the same change.
+
+How to choose:
+
+1. Label the region of the speaker, not of the topic.
+2. Pick the country when the phrase has a clear marker: vocabulary (`che`, `wey`, `parce`, `tío`), voseo (`vos tenés`), or a local expression.
+3. Use `neutral` when there is no regional marker and any Spanish speaker could have written it. Do not use `neutral` as a fallback for "not sure" when a marker exists.
+4. If the country is not in the list, use `neutral` and mention it in the pull request.
 
 ## The `synthetic` field
 

@@ -94,3 +94,19 @@ def test_missing_file_raises_oserror(tmp_path: Path) -> None:
 def test_validate_entry_rejects_non_object() -> None:
     with pytest.raises(CorpusError):
         validate_entry([])
+
+
+def test_regions_match_schema_and_are_closed() -> None:
+    from corpus.loader import REGIONS
+
+    assert "neutral" in REGIONS and len(REGIONS) == 9
+
+
+@pytest.mark.parametrize("region", ["es-BO", "es-mx", "mexico"])
+def test_validate_entry_rejects_unknown_region(region: str) -> None:
+    with pytest.raises(CorpusError, match="unknown region"):
+        validate_entry({**GOOD, "region": region})
+
+
+def test_validate_entry_accepts_neutral_region() -> None:
+    assert validate_entry({**GOOD, "region": "neutral"}).region == "neutral"

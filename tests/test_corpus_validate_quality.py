@@ -115,3 +115,28 @@ def test_missing_opening_question_mark_is_not_a_rule(tmp_path: Path) -> None:
     raw["text"] = "que tal estas?"
     f.write_text(json.dumps(raw, ensure_ascii=False) + "\n", encoding="utf-8")
     assert validate_paths([f]) == []
+
+
+def _write_region(path: Path, region: str) -> Path:
+    first = sorted(Path("corpus/data").glob("*.jsonl"))[0]
+    data = json.loads(first.read_text(encoding="utf-8").splitlines()[0])
+    data.update(id="oye-9002", text="frase de region", region=region, synthetic=False)
+    path.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize(
+    "region",
+    ["es-ES", "es-MX", "es-AR", "es-CO", "es-CL", "es-PE", "es-VE", "es-UY", "neutral"],
+)
+def test_known_region_is_accepted(tmp_path: Path, region: str) -> None:
+    assert _codes(_write_region(tmp_path / "a.jsonl", region)) == []
+
+
+@pytest.mark.parametrize("region", ["es-BO", "es-mx", "ES", "spanish"])
+def test_unknown_region_is_an_error(tmp_path: Path, region: str) -> None:
+    issues = validate_paths([_write_region(tmp_path / "a.jsonl", region)])
+    assert len(issues) == 1
+    assert issues[0].severity == "error"
+    assert "unknown region" in issues[0].message
+    assert repr(region) in issues[0].message

@@ -81,3 +81,11 @@ def test_schema_md_has_valid_example() -> None:
     assert examples
     entry = json.loads(examples[0])
     assert set(load_schema()["required"]) <= set(entry)
+
+
+def test_schema_region_closed_set() -> None:
+    region = load_schema()["properties"]["region"]
+    assert set(region["enum"]) == {
+        "es-ES", "es-MX", "es-AR", "es-CO", "es-CL",
+        "es-PE", "es-VE", "es-UY", "neutral",
+    }

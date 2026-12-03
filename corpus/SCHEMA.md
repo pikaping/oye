@@ -10,7 +10,7 @@ To check files against this format, see [Validating](README.md#validating).
 | `id`        | string    | yes      | Unique id, `oye-` plus at least 4 digits (e.g. `oye-0001`). |
 | `text`      | string    | yes      | The utterance, in colloquial Spanish, anonymized. |
 | `intent`    | string    | yes      | What the speaker wants (e.g. `cancel_order`). |
-| `region`    | string    | yes      | `es-ES`, `es-MX`, `es-AR`, `neutral`, ... |
+| `region`    | string    | yes      | Closed set: `es-ES`, `es-MX`, `es-AR`, `es-CO`, `es-CL`, `es-PE`, `es-VE`, `es-UY`, `neutral`. Any other value is a validation error. See the [labeling guide](LABELING.md#region-format). |
 | `features`  | string[]  | yes      | Closed set: `slang`, `ellipsis`, `typo`, `diminutive`, `code-switching`, `filler`, `abbreviation`, `emoji`, `repeated-punctuation`, `missing-opening-mark`. See [Features](#features). |
 | `synthetic` | boolean   | no       | `true` if generated rather than collected. Defaults to `false`. |
 

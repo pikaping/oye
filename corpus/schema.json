@@ -10,7 +10,7 @@
     "id": {"type": "string", "pattern": "^oye-[0-9]{4,}$"},
     "text": {"type": "string", "minLength": 1},
     "intent": {"type": "string", "minLength": 1},
-    "region": {"type": "string", "minLength": 1},
+    "region": {"enum": ["es-ES", "es-MX", "es-AR", "es-CO", "es-CL", "es-PE", "es-VE", "es-UY", "neutral"]},
     "features": {
       "type": "array",
       "uniqueItems": true,

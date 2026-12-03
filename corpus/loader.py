@@ -14,6 +14,7 @@ _SCHEMA: dict[str, Any] = json.loads(_SCHEMA_PATH.read_text(encoding="utf-8"))
 REQUIRED_FIELDS: tuple[str, ...] = tuple(_SCHEMA["required"])
 ALLOWED_FIELDS: frozenset[str] = frozenset(_SCHEMA["properties"])
 FEATURES: frozenset[str] = frozenset(_SCHEMA["properties"]["features"]["items"]["enum"])
+REGIONS: tuple[str, ...] = tuple(_SCHEMA["properties"]["region"]["enum"])
 _ID_RE = re.compile(_SCHEMA["properties"]["id"]["pattern"])
 
 
@@ -54,6 +55,10 @@ def validate_entry(obj: Any) -> Entry:
             raise CorpusError(f"field '{name}' must not be empty")
     if not _ID_RE.match(obj["id"]):
         raise CorpusError(f"field 'id' must match {_ID_RE.pattern}, got {obj['id']!r}")
+    if obj["region"] not in REGIONS:
+        raise CorpusError(
+            f"unknown region {obj['region']!r}; expected one of: {', '.join(REGIONS)}"
+        )
     features = obj["features"]
     if not isinstance(features, list):
         raise CorpusError("field 'features' must be a list")
