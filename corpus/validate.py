@@ -73,6 +73,41 @@ def find_duplicates(entries: Iterable[Entry]) -> tuple[list[str], list[str]]:
     return problems, near
 
 
+REGION_MAX_SHARE = 0.4
+# Below this many entries the shares are meaningless, so no warning is emitted.
+REGION_MIN_ENTRIES = 10
+
+# Warnings with these codes are informational: ``--strict`` does not fail on them.
+NON_STRICT_CODES = frozenset({"region-concentration"})
+
+
+def region_counts(entries: Iterable[Entry]) -> dict[str, int]:
+    """Count entries per region, sorted by count (descending) then name."""
+    counts: dict[str, int] = defaultdict(int)
+    for e in entries:
+        counts[e.region] += 1
+    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def region_summary(counts: dict[str, int]) -> list[str]:
+    """Format one ``region: n (pct%)`` line per region."""
+    total = sum(counts.values())
+    return [f"{r}: {n} ({n / total:.0%})" for r, n in counts.items()] if total else []
+
+
+def region_warnings(counts: dict[str, int], max_share: float = REGION_MAX_SHARE) -> list[str]:
+    """Return a warning message for each region above ``max_share`` of the total."""
+    total = sum(counts.values())
+    if total < REGION_MIN_ENTRIES:
+        return []
+    return [
+        f"region {r!r} has {n} of {total} entries ({n / total:.0%}); "
+        f"more than {max_share:.0%} of the corpus"
+        for r, n in counts.items()
+        if n / total > max_share
+    ]
+
+
 @dataclass(frozen=True)
 class Issue:
     """One problem found in a corpus file. ``severity`` is "error" or "warning"."""
@@ -92,8 +127,14 @@ def validate_paths(paths: Iterable[str | Path]) -> list[Issue]:
 
     Reports invalid JSON, schema violations, non-UTF-8 files, surrounding
     whitespace or line breaks in text, and duplicates across all files.
-    Near-duplicates are reported with severity "warning". Never modifies data.
+    Near-duplicates and region concentration are reported with severity
+    "warning". Never modifies data.
     """
+    return _scan(paths)[0]
+
+
+def _scan(paths: Iterable[str | Path]) -> tuple[list[Issue], list[Entry]]:
+    """Validate and return ``(issues, valid entries)``."""
     issues: list[Issue] = []
     located: list[tuple[str, int, Entry]] = []
     expanded: list[str | Path] = []
@@ -168,6 +209,9 @@ def validate_paths(paths: Iterable[str | Path]) -> list[Issue]:
                 )
             )
 
+    for message in region_warnings(region_counts(e for _, _, e in located)):
+        issues.append(Issue("<corpus>", 0, "region-concentration", message, "warning"))
+
     groups: dict[tuple[str, str], list[tuple[str, int, Entry]]] = defaultdict(list)
     for item in located:
         groups[("id", item[2].id)].append(item)
@@ -188,7 +232,7 @@ def validate_paths(paths: Iterable[str | Path]) -> list[Issue]:
             for file, lineno, _ in group[1:]:
                 issues.append(Issue(file, lineno, kind, msg, severity))
     issues.sort(key=lambda i: (i.file, i.line, i.code))
-    return issues
+    return issues, [e for _, _, e in located]
 
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -215,13 +259,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     paths: list[str | Path] = list(args.paths) or [DEFAULT_DATA_DIR]
-    issues = [i for i in validate_paths(paths) if i.code not in args.ignore]
+    all_issues, entries = _scan(paths)
+    issues = [i for i in all_issues if i.code not in args.ignore]
     for issue in issues:
         print(f"{issue.file}:{issue.line}: {issue.code}: {issue.message}")
+    summary = region_summary(region_counts(entries))
+    if summary:
+        print("Entries per region:")
+        for line in summary:
+            print(f"  {line}")
     errors = sum(1 for i in issues if i.severity == "error")
     warnings = len(issues) - errors
     print(f"{errors} error(s), {warnings} warning(s)")
-    failed = errors > 0 or (args.strict and warnings > 0)
+    strict_warnings = sum(
+        1 for i in issues if i.severity == "warning" and i.code not in NON_STRICT_CODES
+    )
+    failed = errors > 0 or (args.strict and strict_warnings > 0)
     return 1 if failed else 0
 
 

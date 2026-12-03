@@ -59,6 +59,10 @@ Quality rules (both are warnings, so they fail only with `--strict`):
 - `no-colloquial-feature`: a synthetic entry has an empty `features` list, so it is not colloquial.
 - `low-typo-ratio`: in a file, fewer than one third of the synthetic entries carry `typo`.
 
+Region statistics: the CLI prints an "Entries per region" summary (count and share per region).
+The `region-concentration` warning is emitted when one region holds more than 40 % of all entries (only checked with at least 10 entries).
+It is informational: it never fails the run, not even with `--strict`.
+
 A missing opening `¿` is the norm in real chat, so the validator never asks for it: it is optional.
 
 To skip a rule, pass `--ignore CODE` (repeatable), e.g. `python -m corpus.validate --strict --ignore low-typo-ratio`.
