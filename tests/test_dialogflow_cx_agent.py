@@ -1,0 +1,187 @@
+"""Tests for DialogflowCXAgent with a simulated SDK (no network, no credentials)."""
+
+import builtins
+from types import SimpleNamespace as NS
+
+import pytest
+
+from oye.test.agent import Agent
+from oye.test.dialogflow_cx import DialogflowCXAgent, DialogflowCXConfigError
+
+FULL_ENV = {
+    "GOOGLE_CLOUD_PROJECT": "p",
+    "DIALOGFLOW_CX_LOCATION": "global",
+    "DIALOGFLOW_CX_AGENT_ID": "a",
+    "GOOGLE_APPLICATION_CREDENTIALS": "/tmp/key.json",
+}
+
+
+class FakeClient:
+    def __init__(self, result):
+        self.result = result
+        self.requests = []
+
+    def session_path(self, project, location, agent, session):
+        return f"projects/{project}/locations/{location}/agents/{agent}/sessions/{session}"
+
+    def detect_intent(self, request):
+        self.requests.append(request)
+        return NS(query_result=self.result)
+
+
+def _result(match_type, intent="saludo", confidence=0.9, texts=("hola",)):
+    return NS(
+        response_messages=[NS(text=NS(text=list(texts)))],
+        match=NS(
+            match_type=match_type,
+            intent=NS(display_name=intent),
+            confidence=confidence,
+        ),
+    )
+
+
+def _agent(result):
+    client = FakeClient(result)
+    return DialogflowCXAgent(env=FULL_ENV, client=client), client
+
+
+def test_implements_agent():
+    agent, _ = _agent(_result("INTENT"))
+    assert isinstance(agent, Agent)
+
+
+def test_missing_config_lists_variables():
+    with pytest.raises(DialogflowCXConfigError) as err:
+        DialogflowCXAgent(env={})
+    msg = str(err.value)
+    for name in FULL_ENV:
+        assert name in msg
+
+
+def test_missing_credentials_only():
+    env = {k: v for k, v in FULL_ENV.items() if k != "GOOGLE_APPLICATION_CREDENTIALS"}
+    with pytest.raises(DialogflowCXConfigError, match="GOOGLE_APPLICATION_CREDENTIALS"):
+        DialogflowCXAgent(env=env)
+
+
+def test_sdk_not_installed(monkeypatch):
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name.startswith("google"):
+            raise ImportError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    with pytest.raises(DialogflowCXConfigError, match=r"oye\[dialogflow\]"):
+        DialogflowCXAgent(env=FULL_ENV)
+
+
+def test_maps_matched_intent():
+    agent, client = _agent(_result("INTENT", "saludo", 0.87, ("hola", "qué tal")))
+    reply = agent.reply("buenas", "s1")
+    assert reply.intent == "saludo"
+    assert reply.confidence == 0.87
+    assert reply.fallback is False
+    assert reply.text == "hola qué tal"
+    req = client.requests[0]
+    assert req["session"].endswith("/agents/a/sessions/s1")
+    assert req["query_input"]["text"]["text"] == "buenas"
+
+
+def test_no_match_is_fallback():
+    agent, _ = _agent(_result(NS(name="NO_MATCH"), "Default Fallback", 0.0))
+    reply = agent.reply("asdf", "s1")
+    assert reply.fallback is True
+    assert reply.intent is None
+
+
+def test_no_input_is_fallback():
+    agent, _ = _agent(_result(NS(name="NO_INPUT"), "x", 0.3))
+    reply = agent.reply("", "s1")
+    assert reply.fallback is True
+    assert reply.intent is None
+
+
+def test_no_match_object_is_fallback():
+    agent, _ = _agent(NS(response_messages=[], match=None))
+    reply = agent.reply("kk", "s1")
+    assert reply.fallback is True
+    assert reply.text == ""
+    assert reply.confidence == 0.0
+
+
+def test_enum_like_match_type_maps_intent():
+    agent, _ = _agent(_result(NS(name="INTENT"), "pedir_cita", 0.55, ("vale",)))
+    reply = agent.reply("kiero cita pa mañana", "s2")
+    assert (reply.intent, reply.confidence, reply.fallback) == ("pedir_cita", 0.55, False)
+
+
+def test_multiple_messages_joined():
+    result = NS(
+        response_messages=[NS(text=NS(text=["uno", "dos"])), NS(text=None), NS(text=NS(text=["tres"]))],
+        match=NS(match_type="INTENT", intent=NS(display_name="i"), confidence=0.5),
+    )
+    agent, _ = _agent(result)
+    assert agent.reply("ey", "s").text == "uno dos tres"
+
+
+def test_injected_client_needs_no_credentials():
+    env = {k: v for k, v in FULL_ENV.items() if k != "GOOGLE_APPLICATION_CREDENTIALS"}
+    agent = DialogflowCXAgent(env=env, client=FakeClient(_result("INTENT")))
+    assert agent.reply("hla", "s").intent == "saludo"
+
+
+def test_missing_only_lists_absent_variables():
+    env = dict(FULL_ENV)
+    del env["DIALOGFLOW_CX_AGENT_ID"]
+    with pytest.raises(DialogflowCXConfigError) as err:
+        DialogflowCXAgent(env=env)
+    msg = str(err.value)
+    assert "DIALOGFLOW_CX_AGENT_ID" in msg
+    assert "Set these environment variables: DIALOGFLOW_CX_AGENT_ID." in msg
+
+
+def test_explicit_args_override_env():
+    client = FakeClient(_result("INTENT"))
+    agent = DialogflowCXAgent(project="px", location="eu", agent_id="ax", client=client, env={})
+    agent.reply("q", "s9")
+    assert client.requests[0]["session"].startswith("projects/px/locations/eu/agents/ax/")
+
+
+def test_module_imports_without_sdk(monkeypatch):
+    import importlib
+    import sys
+
+    # A None entry in sys.modules makes any import of the SDK raise ImportError.
+    monkeypatch.setitem(sys.modules, "google.cloud.dialogflowcx_v3", None)
+    mod = importlib.import_module("oye.test.dialogflow_cx")
+    assert mod.DialogflowCXAgent is not None
+
+
+def _install_fake_sdk(monkeypatch, created):
+    import sys
+    import types
+
+    class SessionsClient:
+        def __init__(self, client_options=None):
+            created.append(client_options)
+
+    mod = types.ModuleType("google.cloud.dialogflowcx_v3")
+    mod.SessionsClient = SessionsClient
+    google = types.ModuleType("google")
+    cloud = types.ModuleType("google.cloud")
+    cloud.dialogflowcx_v3 = mod
+    google.cloud = cloud
+    monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.cloud", cloud)
+    monkeypatch.setitem(sys.modules, "google.cloud.dialogflowcx_v3", mod)
+
+
+def test_builds_sdk_client_global_and_regional(monkeypatch):
+    created: list = []
+    _install_fake_sdk(monkeypatch, created)
+    DialogflowCXAgent(env=FULL_ENV)
+    DialogflowCXAgent(env={**FULL_ENV, "DIALOGFLOW_CX_LOCATION": "europe-west1"})
+    assert created[0] == {}
+    assert created[1] == {"api_endpoint": "europe-west1-dialogflow.googleapis.com"}
