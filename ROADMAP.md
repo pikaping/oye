@@ -10,7 +10,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2026-12-28 · Validación del corpus en CI para cada PR
 - [x] 2027-01-04 · Controles de calidad en el validador (rasgo coloquial, un tercio con `typo`, "¿" opcional) + reescritura de frases sintéticas que no cumplan
 - [x] 2027-01-11 · Campo de región + 300 frases
-- [ ] 2027-01-18 · Notebook: Oye Corpus contra un agente Dialogflow CX
+- [x] 2027-01-18 · Notebook: Oye Corpus contra un agente Dialogflow CX
 - [ ] 2027-01-25 · Generador de variantes con Gemini (marcadas como sintéticas)
 - [ ] 2027-02-01 · Guía y script de anonimización
 - [ ] 2027-02-08 · Esquema v0.2 + documentación en inglés
