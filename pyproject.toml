@@ -13,6 +13,7 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8", "pyyaml>=6"]
 dialogflow = ["google-cloud-dialogflow-cx>=1"]
+gemini = ["google-genai>=1"]
 
 [tool.setuptools.packages.find]
 include = ["oye*"]
