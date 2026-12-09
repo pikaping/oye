@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 from corpus.loader import REGIONS
@@ -74,6 +75,39 @@ def summarize(run_result: RunResult) -> Summary:
         typo=_stats(with_typo),
         no_typo=_stats(without_typo),
     )
+
+
+def _stats_dict(s: Stats) -> dict[str, int | float]:
+    return {
+        "total": s.total,
+        "fallbacks": s.fallbacks,
+        "correct": s.correct,
+        "fallback_rate": s.fallback_rate,
+        "intent_accuracy": s.intent_accuracy,
+    }
+
+
+def summary_to_dict(summary: Summary) -> dict[str, dict[str, object]]:
+    """Convert a `Summary` into plain dicts ready for JSON serialization.
+
+    Blocks: `overall`, `by_region`, `by_intent` and `by_trait` (which holds
+    `typo` and `no_typo`). Each stats entry has `total`, `fallbacks`, `correct`,
+    `fallback_rate` and `intent_accuracy`.
+    """
+    return {
+        "overall": dict(_stats_dict(summary.overall)),
+        "by_region": {k: _stats_dict(v) for k, v in summary.by_region.items()},
+        "by_intent": {k: _stats_dict(v) for k, v in summary.by_intent.items()},
+        "by_trait": {
+            "typo": _stats_dict(summary.typo),
+            "no_typo": _stats_dict(summary.no_typo),
+        },
+    }
+
+
+def render_json(summary: Summary) -> str:
+    """Render a `Summary` as deterministic JSON (sorted keys, 2-space indent)."""
+    return json.dumps(summary_to_dict(summary), indent=2, sort_keys=True, ensure_ascii=False)
 
 
 def _pct(value: float) -> str:
