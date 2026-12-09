@@ -57,7 +57,11 @@ The SDK is an optional extra:
 pip install "oye[dialogflow]"
 ```
 
-## 6. Use the notebook
+## 6. Use the CLI or the notebook
+
+From the command line, run `oye run --agent dialogflow` (see [cli.md](cli.md)).
+
+For the notebook:
 
 Open [notebooks/oye_corpus_dialogflow_cx.ipynb](../notebooks/oye_corpus_dialogflow_cx.ipynb)
 from the root of the repository (so `corpus/data/` is found). It loads the

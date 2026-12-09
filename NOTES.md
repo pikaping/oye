@@ -7,6 +7,7 @@
 - El conector Dialogflow CX de `oye/test/` se reutilizará en el hito "Conector Dialogflow CX" (2027-03-08); conviene no duplicarlo.
 - Test de recorte de cuota `typo` en `generate_batch` (descarte de variantes sin typo desde el final).
 - El generador fake no marca `typo` si el texto fuente empieza por `¿`.
+- `oye run` sobre directorio sin *.jsonl produce informe vacío sin aviso.
 
 ## Pendiente del autor
 
