@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from corpus import validate as corpus_validate
+from corpus.loader import CorpusError
+
+DEFAULT_CORPUS = Path(__file__).resolve().parent.parent / "corpus" / "data"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,7 +25,52 @@ def build_parser() -> argparse.ArgumentParser:
         "--ignore", action="append", default=[], metavar="CODE",
         help="skip issues with this code (repeatable)",
     )
+    run = sub.add_parser("run", help="run corpus phrases through an agent and report")
+    run.add_argument("--agent", choices=["fake", "dialogflow"], required=True)
+    run.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
+    run.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    run.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
     return parser
+
+
+def _expand(paths: list[str]) -> list[Path]:
+    """Expand directories into their sorted `*.jsonl` files."""
+    files: list[Path] = []
+    for raw in paths or [str(DEFAULT_CORPUS)]:
+        p = Path(raw)
+        if p.is_dir():
+            files.extend(sorted(p.glob("*.jsonl")))
+        else:
+            files.append(p)
+    return files
+
+
+def _run(args: argparse.Namespace) -> int:
+    from oye.test.report import render_json, render_markdown, summarize
+    from oye.test.runner import load_phrases, run_corpus
+
+    try:
+        if args.agent == "fake":
+            from oye.test.fake import FakeAgent
+
+            agent = FakeAgent()
+        else:
+            from oye.test.dialogflow_cx import DialogflowCXAgent
+
+            agent = DialogflowCXAgent()
+        phrases = load_phrases(*_expand(args.paths))
+        summary = summarize(run_corpus(agent, phrases))
+        report = render_json(summary) if args.format == "json" else render_markdown(summary)
+        if not report.endswith("\n"):
+            report += "\n"
+        if args.output:
+            Path(args.output).write_text(report, encoding="utf-8")
+        else:
+            sys.stdout.write(report)
+    except (CorpusError, OSError, ValueError, ImportError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
         for code in args.ignore:
             forwarded += ["--ignore", code]
         return corpus_validate.main(forwarded)
+    if args.command == "run":
+        return _run(args)
     parser.print_help()
     return 2
 
