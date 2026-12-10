@@ -50,7 +50,8 @@ Duplicates:
 
 - **Exact duplicate** (error): the same `id` or exactly the same `text` appears more than once.
 - **Near-duplicate** (warning): texts that differ but are equal once normalized
-  (lowercase, no accents, no punctuation, collapsed spaces), e.g. `Cuanto cuesta?` and `cuánto cuesta`.
+  (lowercase, accents removed except ñ, no punctuation, collapsed spaces), e.g. `Cuanto cuesta?` and `cuánto cuesta`.
+  The letter ñ is kept distinct from n, so `año` and `ano` are different phrases, not near-duplicates.
 
 Warnings do not change the exit code unless you pass `--strict`, which treats them as errors.
 
