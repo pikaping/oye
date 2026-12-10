@@ -65,3 +65,21 @@ def test_main_gemini_without_key(tmp_path, monkeypatch, capsys) -> None:
     rc = main(["--generator", "gemini", "--input", str(inp), "--output", str(tmp_path / "o.jsonl")])
     assert rc == 1
     assert "not configured" in capsys.readouterr().err
+
+
+def test_enye_is_not_a_duplicate_of_n() -> None:
+    # Variants carry "xfa" (abbreviation) so only duplicate detection can drop them.
+    src = [Entry("oye-0001", "Mi año de cuenta", "balance", "es-ES", ("typo",))]
+    out = generate_batch(src, Fixed(["mi ano de cuenta xfa"]), 1)
+    assert [e.text for e in out] == ["mi ano de cuenta xfa"]
+
+    src = [Entry("oye-0001", "Mi ano de cuenta", "balance", "es-ES", ("typo",))]
+    out = generate_batch(src, Fixed(["mi año de cuenta xfa"]), 1)
+    assert [e.text for e in out] == ["mi año de cuenta xfa"]
+
+
+def test_case_variant_of_enye_is_a_duplicate() -> None:
+    # Variant differs only in case and lost opening mark, so it has a feature
+    # but the same normalized key: only duplicate detection can drop it.
+    src = [Entry("oye-0001", "año nuevo ¿ya?", "balance", "es-ES", ("slang",))]
+    assert generate_batch(src, Fixed(["Año nuevo ya?"]), 1) == []

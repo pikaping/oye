@@ -63,3 +63,10 @@ def test_corpus_has_real_and_synthetic_entries() -> None:
     entries = _all_entries()
     assert any(e.synthetic for e in entries)
     assert any(not e.synthetic for e in entries)
+
+
+def test_no_near_duplicates_in_shipped_corpus() -> None:
+    from corpus.validate import validate_paths
+
+    issues = [i for i in validate_paths(FILES) if i.code == "near-duplicate"]
+    assert not issues, [str(i) for i in issues]
