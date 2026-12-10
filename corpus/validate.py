@@ -33,10 +33,18 @@ _SPACE_RE = re.compile(r"\s+")
 def normalize_text(text: str) -> str:
     """Return a comparison key: lowercase, no accents, no punctuation, collapsed spaces.
 
-    Only used for comparison; the original text is never changed.
+    The letter ñ is distinct from n ("año" and "ano" differ), so a combining
+    tilde (U+0303) is kept when it follows an n. NFC and NFD spellings of ñ
+    give the same key. Only used for comparison; the original text is never
+    changed.
     """
     decomposed = unicodedata.normalize("NFD", text.lower())
-    stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
+    kept: list[str] = []
+    for c in decomposed:
+        if unicodedata.combining(c) and not (c == "̃" and kept and kept[-1] == "n"):
+            continue
+        kept.append(c)
+    stripped = unicodedata.normalize("NFC", "".join(kept))
     return _SPACE_RE.sub(" ", _PUNCT_RE.sub("", stripped)).strip()
 
 
