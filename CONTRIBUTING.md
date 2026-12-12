@@ -40,6 +40,10 @@ The corpus lives in `corpus/data/*.jsonl`.
 - Records must pass the corpus validator and schema.
 - To suggest a phrase, use the [contribute-phrase issue form](ci/ISSUE_TEMPLATE/contribute-phrase.yml) (it will live in `.github/ISSUE_TEMPLATE/` once moved). Paste the text exactly as written, typos included.
 
+## Anonymize before contributing
+
+Before sending phrases, read the [anonymization guide](docs/anonymization.md) and run `oye anonymize --check` on your file to catch possible personal data.
+
 ## Proposing changes
 
 1. Open an issue describing the bug or idea, so we can discuss it first.

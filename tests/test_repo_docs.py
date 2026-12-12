@@ -34,6 +34,14 @@ def test_contributing_mentions_conventions() -> None:
     assert "pytest" in text
 
 
+def test_contributing_links_anonymization_guide() -> None:
+    text = _read("CONTRIBUTING.md")
+    assert "Anonymize before contributing" in text
+    assert "](docs/anonymization.md)" in text
+    assert "oye anonymize --check" in text
+    assert (ROOT / "docs/anonymization.md").is_file()
+
+
 def test_corpus_ci_doc_is_complete_and_linked() -> None:
     doc = _read("docs/corpus-ci.md")
     assert "ci/corpus-validate.yml" in doc

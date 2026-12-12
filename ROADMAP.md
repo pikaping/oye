@@ -14,7 +14,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-01-25 · Generador de variantes con Gemini (marcadas como sintéticas)
 - [x] 2027-01-25 · Comando `oye` en pyproject (`oye validate`, `oye run --agent fake|dialogflow`) que reutiliza el runner y el informe por región/intención/rasgo, con salida JSON (propuesto: el runner y el conector existen pero no hay punto de entrada CLI para usarlos)
 - [x] 2027-01-25 · Validador: tratar la ñ como letra distinta en la normalización de duplicados y añadir tests de falsos positivos (propuesto: deuda anotada en NOTES.md, `año` y `ano` se marcan como casi duplicados)
-- [ ] 2027-02-01 · Guía y script de anonimización
+- [x] 2027-02-01 · Guía y script de anonimización
 - [ ] 2027-02-08 · Esquema v0.2 + documentación en inglés
 - [ ] 2027-02-15 · Publicación en Hugging Face + tarjeta del dataset (requiere aprobación: cuenta de Hugging Face)
 - [ ] 2027-02-22 · Release Oye Corpus v0.3
