@@ -24,6 +24,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from corpus.anonymize import find_pii
 from corpus.loader import CorpusError, Entry, validate_entry
 
 _PUNCT_RE = re.compile(r"[^\w\s]|_", re.UNICODE)
@@ -185,6 +186,12 @@ def _scan(paths: Iterable[str | Path]) -> tuple[list[Issue], list[Entry]]:
                 )
             if "\n" in entry.text or "\r" in entry.text:
                 issues.append(Issue(name, lineno, "text-newline", "text contains a line break"))
+            pii = find_pii(entry.text)
+            if pii:
+                kinds = ", ".join(sorted({f.kind for f in pii}))
+                issues.append(
+                    Issue(name, lineno, "possible-pii", f"text may contain personal data ({kinds})")
+                )
             if entry.synthetic and not entry.features:
                 issues.append(
                     Issue(
