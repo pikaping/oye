@@ -30,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
     run.add_argument("--format", choices=["markdown", "json"], default="markdown")
     run.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
+    sub.add_parser("anonymize", help="replace PII in a .txt or .jsonl file", add_help=False)
     return parser
 
 
@@ -75,6 +76,11 @@ def _run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     """Run the `oye` CLI. Returns the process exit code."""
+    raw = sys.argv[1:] if argv is None else list(argv)
+    if raw and raw[0] == "anonymize":
+        from corpus import anonymize as corpus_anonymize
+
+        return corpus_anonymize.main(raw[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:
