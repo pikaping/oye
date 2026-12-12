@@ -71,3 +71,12 @@ Every stats object has `total`, `fallbacks`, `correct`, `fallback_rate` and
 `DIALOGFLOW_CX_AGENT_ID` and `GOOGLE_APPLICATION_CREDENTIALS`. See
 [dialogflow-cx.md](dialogflow-cx.md) for how to set them up and for pricing
 information.
+
+## `oye anonymize`
+
+```bash
+oye anonymize FILE [--output FILE] [--check] [--names NAME,NAME]
+```
+
+Replaces personal data in a `.txt` or `.jsonl` file with placeholders.
+See the [anonymization guide](anonymization.md).

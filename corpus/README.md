@@ -103,6 +103,7 @@ See the [labeling guide](LABELING.md) for feature criteria, intents, regions and
 
 Phrases must never contain real names, phone numbers, emails, addresses or any other personal data.
 Replace or invent such details before contributing.
+See the [anonymization guide](../docs/anonymization.md).
 
 ## Synthetic phrases
 
