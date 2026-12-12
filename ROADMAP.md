@@ -16,6 +16,9 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-01-25 · Validador: tratar la ñ como letra distinta en la normalización de duplicados y añadir tests de falsos positivos (propuesto: deuda anotada en NOTES.md, `año` y `ano` se marcan como casi duplicados)
 - [x] 2027-02-01 · Guía y script de anonimización
 - [ ] 2027-02-08 · Esquema v0.2 + documentación en inglés
+- [ ] 2027-02-08 · Robustez de `oye run` y del generador: avisar si el directorio no tiene *.jsonl, corregir que el generador fake no marque `typo` con texto que empieza por `¿`, y test del recorte de cuota `typo` en `generate_batch` (propuesto: tres deudas anotadas en NOTES.md Ideas, todas pequeñas y que afectan a la experiencia de desarrollador)
+- [ ] 2027-02-08 · `oye run --fail-under <tasa>` con código de salida distinto de cero cuando la tasa de aciertos queda por debajo del umbral (propuesto: sin él el CLI no sirve como puerta de calidad en CI, que es el uso principal de Oye Test)
+- [ ] 2027-02-08 · Recalibrar las reglas de calidad con los datos de estilo real: minúsculas iniciales no obligatorias en el rasgo `typo`, longitud mediana de ~6 palabras, y documentarlo en el esquema (propuesto: NOTES.md Ideas indica que ~80 % de los mensajes reales empiezan en mayúscula y la mediana es de 6 palabras, lo que choca con parte de las reglas actuales)
 - [ ] 2027-02-15 · Publicación en Hugging Face + tarjeta del dataset (requiere aprobación: cuenta de Hugging Face)
 - [ ] 2027-02-22 · Release Oye Corpus v0.3
 
