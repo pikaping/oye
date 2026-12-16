@@ -48,6 +48,41 @@ def test_typo_quota_drops_plain_and_errors() -> None:
         generate_batch(SRC[:1], gen, 3)
 
 
+PLAIN = [
+    "Dime el saldo xfa",
+    "Necesito ver mi cuenta xfa",
+    "Cuanto me queda xfa",
+    "Muestrame los movimientos xfa",
+]
+TYPO = "dime cuanto tengo xfa"
+
+
+def test_typo_quota_trims_plain_keeps_first_in_order() -> None:
+    gen = Fixed([PLAIN[0], PLAIN[1], TYPO, PLAIN[2], PLAIN[3]])
+    out = generate_batch(SRC[:1], gen, 5)
+    assert sum("typo" in e.features for e in out) == 1
+    plain = [e for e in out if "typo" not in e.features]
+    assert len(plain) == 2
+    assert [e.text for e in plain] == PLAIN[:2]
+    assert [e.text for e in out] == [PLAIN[0], PLAIN[1], TYPO]
+    assert 3 * sum("typo" in e.features for e in out) >= len(out)
+    assert [e.id for e in out] == ["oye-0008", "oye-0009", "oye-0010"]
+
+
+def test_typo_quota_trim_leaves_no_id_gaps_when_typo_is_early() -> None:
+    gen = Fixed([PLAIN[0], TYPO, PLAIN[1], PLAIN[2], PLAIN[3]])
+    out = generate_batch(SRC[:1], gen, 5)
+    assert [e.text for e in out] == [PLAIN[0], TYPO, PLAIN[1]]
+    assert [e.id for e in out] == [f"oye-{8 + i:04d}" for i in range(3)]
+
+
+def test_batch_meeting_quota_is_not_trimmed() -> None:
+    gen = Fixed([PLAIN[0], PLAIN[1], TYPO, "dime mi saldo xfa"])
+    out = generate_batch(SRC[:1], gen, 4)
+    assert len(out) == 4
+    assert [e.text for e in out][:3] == [PLAIN[0], PLAIN[1], TYPO]
+
+
 def test_main_fake(tmp_path, capsys) -> None:
     inp, out = tmp_path / "in.jsonl", tmp_path / "out.jsonl"
     write_jsonl(SRC, inp)
