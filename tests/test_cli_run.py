@@ -66,6 +66,27 @@ def test_invalid_corpus(tmp_path, capsys):
     assert "error:" in capsys.readouterr().err
 
 
+def test_empty_directory(tmp_path, capsys):
+    assert main(["run", "--agent", "fake", str(tmp_path)]) == 1
+    captured = capsys.readouterr()
+    assert f"warning: no *.jsonl files found in {tmp_path}" in captured.err
+    assert "error:" in captured.err
+    assert captured.out == ""
+
+
+def test_mixed_directories_warn(tmp_path, capsys):
+    full = tmp_path / "full"
+    empty = tmp_path / "empty"
+    full.mkdir()
+    empty.mkdir()
+    (full / "a.jsonl").write_text(json.dumps(_entry(1)) + "\n", encoding="utf-8")
+    assert main(["run", "--agent", "fake", str(full), str(empty), "--format", "json"]) == 0
+    captured = capsys.readouterr()
+    assert f"warning: no *.jsonl files found in {empty}" in captured.err
+    assert str(full) not in captured.err
+    assert json.loads(captured.out)["overall"]["total"] == 1
+
+
 def test_dialogflow_unconfigured(tmp_path, monkeypatch, capsys):
     for var in ("GOOGLE_CLOUD_PROJECT", "DIALOGFLOW_CX_LOCATION",
                 "DIALOGFLOW_CX_AGENT_ID", "GOOGLE_APPLICATION_CREDENTIALS"):

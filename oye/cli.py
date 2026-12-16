@@ -40,7 +40,10 @@ def _expand(paths: list[str]) -> list[Path]:
     for raw in paths or [str(DEFAULT_CORPUS)]:
         p = Path(raw)
         if p.is_dir():
-            files.extend(sorted(p.glob("*.jsonl")))
+            found = sorted(p.glob("*.jsonl"))
+            if not found:
+                print(f"warning: no *.jsonl files found in {raw}", file=sys.stderr)
+            files.extend(found)
         else:
             files.append(p)
     return files
@@ -59,7 +62,11 @@ def _run(args: argparse.Namespace) -> int:
             from oye.test.dialogflow_cx import DialogflowCXAgent
 
             agent = DialogflowCXAgent()
-        phrases = load_phrases(*_expand(args.paths))
+        files = _expand(args.paths)
+        if not files:
+            print("error: no *.jsonl files to run", file=sys.stderr)
+            return 1
+        phrases = load_phrases(*files)
         summary = summarize(run_corpus(agent, phrases))
         report = render_json(summary) if args.format == "json" else render_markdown(summary)
         if not report.endswith("\n"):
