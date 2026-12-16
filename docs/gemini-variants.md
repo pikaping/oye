@@ -48,7 +48,10 @@ in the input.
 
 - Every variant must carry at least one colloquial feature; otherwise it is dropped.
 - At least one third of the batch carries `typo`. Surplus variants without
-  `typo` are dropped to meet the quota; if no variant has `typo`, the batch fails.
+  `typo` are dropped to meet the quota (trimmed from the end of the batch); if no
+  variant has `typo`, the batch fails.
+- Leading `¿` and `¡` are ignored when comparing upper/lower case with the source
+  text, so a lowercase first letter after them still counts as `typo`.
 - No duplicates: variants whose normalized text matches an existing entry or an
   earlier variant are dropped.
 

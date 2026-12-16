@@ -39,6 +39,9 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--outpu
 - `--format`: `markdown` (default) or `json`.
 - `--output FILE`: write the report to `FILE` instead of stdout.
 
+A directory without `*.jsonl` files produces a warning; if no file is left to
+run at all, `oye run` prints an error and exits with code 1.
+
 Example:
 
 ```bash
