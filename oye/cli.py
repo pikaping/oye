@@ -12,6 +12,17 @@ from corpus.loader import CorpusError
 DEFAULT_CORPUS = Path(__file__).resolve().parent.parent / "corpus" / "data"
 
 
+def _rate(value: str) -> float:
+    """Parse a float in the range 0.0..1.0 for argparse."""
+    try:
+        rate = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid rate: {value!r}") from None
+    if not 0.0 <= rate <= 1.0:
+        raise argparse.ArgumentTypeError(f"rate must be between 0.0 and 1.0, got {value}")
+    return rate
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser with its subcommands."""
     parser = argparse.ArgumentParser(
@@ -30,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
     run.add_argument("--format", choices=["markdown", "json"], default="markdown")
     run.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
+    run.add_argument(
+        "--fail-under", type=_rate, default=None, metavar="RATE",
+        help="exit 1 if overall intent accuracy is below RATE (0.0 to 1.0)",
+    )
     sub.add_parser("anonymize", help="replace PII in a .txt or .jsonl file", add_help=False)
     return parser
 
@@ -77,6 +92,14 @@ def _run(args: argparse.Namespace) -> int:
             sys.stdout.write(report)
     except (CorpusError, OSError, ValueError, ImportError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
+        return 1
+    accuracy = summary.overall.intent_accuracy
+    if args.fail_under is not None and accuracy < args.fail_under:
+        print(
+            f"error: intent accuracy {accuracy * 100:.1f}% "
+            f"is below --fail-under {args.fail_under * 100:.1f}%",
+            file=sys.stderr,
+        )
         return 1
     return 0
 

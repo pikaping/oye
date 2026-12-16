@@ -29,7 +29,7 @@ oye validate [PATH ...] [--strict] [--ignore CODE]
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE]
+oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
@@ -38,6 +38,12 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--outpu
   used). Default: `corpus/data/`.
 - `--format`: `markdown` (default) or `json`.
 - `--output FILE`: write the report to `FILE` instead of stdout.
+- `--fail-under RATE`: quality gate for CI. `RATE` is a fraction between 0 and 1
+  and is compared with the overall intent accuracy. The report is always
+  written, whether the gate passes or not. If the intent accuracy is below
+  `RATE`, `oye run` exits with code 1; a value equal to `RATE` counts as
+  success. A `RATE` that is not a number in the 0..1 range is an invalid
+  argument and exits with code 2.
 
 A directory without `*.jsonl` files produces a warning; if no file is left to
 run at all, `oye run` prints an error and exits with code 1.
@@ -46,6 +52,12 @@ Example:
 
 ```bash
 oye run --agent fake --format json --output report.json
+```
+
+Example in CI, failing the job if intent accuracy drops below 80 %:
+
+```bash
+oye run corpus/data --agent fake --fail-under 0.8
 ```
 
 ## JSON report
@@ -65,8 +77,8 @@ Every stats object has `total`, `fallbacks`, `correct`, `fallback_rate` and
 | Code | Meaning |
 |------|---------|
 | 0 | Success. |
-| 1 | Error (invalid corpus, I/O error, missing credentials or SDK for `dialogflow`). For `validate`, the corpus has errors. |
-| 2 | No command given (help is printed). |
+| 1 | Error (invalid corpus, I/O error, missing credentials or SDK for `dialogflow`). For `validate`, the corpus has errors. For `run`, intent accuracy is below `--fail-under`. |
+| 2 | Invalid argument (for example `--fail-under` outside 0..1) or no command given (help is printed). |
 
 ## Dialogflow environment variables
 

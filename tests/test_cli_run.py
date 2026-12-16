@@ -93,3 +93,92 @@ def test_dialogflow_unconfigured(tmp_path, monkeypatch, capsys):
         monkeypatch.delenv(var, raising=False)
     assert main(["run", "--agent", "dialogflow"]) == 1
     assert "error:" in capsys.readouterr().err
+
+
+def _write(path: Path, n: int) -> Path:
+    path.write_text("".join(json.dumps(_entry(i)) + "\n" for i in range(n)), encoding="utf-8")
+    return path
+
+
+def _half_correct_agent(monkeypatch):
+    """Patch FakeAgent so exactly one of two phrases gets the right intent."""
+    from oye.test import fake
+    from oye.test.agent import AgentReply
+
+    class Half(fake.FakeAgent):
+        def __init__(self) -> None:
+            super().__init__()
+            self.n = 0
+
+        def reply(self, text, session_id):
+            self.n += 1
+            if self.n == 1:
+                return AgentReply(text="ok", intent="check_balance", confidence=1.0, fallback=False)
+            return self.fallback_reply
+
+    monkeypatch.setattr(fake, "FakeAgent", Half)
+
+
+def test_fail_under_zero_passes(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 2)
+    assert main(["run", "--agent", "fake", str(f), "--fail-under", "0.0"]) == 0
+    assert "fail-under" not in capsys.readouterr().err
+
+
+def test_fail_under_one_fails(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 2)
+    assert main(["run", "--agent", "fake", str(f), "--fail-under", "1.0"]) == 1
+    captured = capsys.readouterr()
+    assert "error: intent accuracy 0.0% is below --fail-under 100.0%" in captured.err
+    assert captured.out.strip()
+
+
+def test_fail_under_invalid_values(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    for bad in ("1.5", "-0.1", "abc", "nan"):
+        try:
+            main(["run", "--agent", "fake", str(f), "--fail-under", bad])
+        except SystemExit as exc:
+            assert exc.code == 2
+        else:
+            raise AssertionError(f"expected SystemExit for {bad}")
+    capsys.readouterr()
+
+
+def test_fail_under_json_stdout_valid(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 2)
+    code = main(["run", "--agent", "fake", str(f), "--format", "json", "--fail-under", "0.8"])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert json.loads(captured.out)["overall"]["total"] == 2
+    assert "error: intent accuracy 0.0% is below --fail-under 80.0%" in captured.err
+
+
+def test_fail_under_with_output_file(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 2)
+    out = tmp_path / "r.json"
+    code = main(["run", "--agent", "fake", str(f), "--format", "json",
+                 "--output", str(out), "--fail-under", "0.5"])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ""
+    assert "below --fail-under 50.0%" in captured.err
+    assert json.loads(out.read_text(encoding="utf-8"))["overall"]["total"] == 2
+
+
+def test_fail_under_empty_corpus(tmp_path, capsys):
+    f = tmp_path / "empty.jsonl"
+    f.write_text("", encoding="utf-8")
+    assert main(["run", "--agent", "fake", str(f), "--fail-under", "0.0"]) == 0
+    assert main(["run", "--agent", "fake", str(f), "--fail-under", "0.1"]) == 1
+    assert "intent accuracy 0.0%" in capsys.readouterr().err
+
+
+def test_fail_under_exact_equality(tmp_path, monkeypatch, capsys):
+    f = _write(tmp_path / "a.jsonl", 2)
+    _half_correct_agent(monkeypatch)
+    assert main(["run", "--agent", "fake", str(f), "--fail-under", "0.5"]) == 0
+    assert "fail-under" not in capsys.readouterr().err
+    _half_correct_agent(monkeypatch)
+    assert main(["run", "--agent", "fake", str(f), "--fail-under", "0.51"]) == 1
+    assert "intent accuracy 50.0% is below --fail-under 51.0%" in capsys.readouterr().err
