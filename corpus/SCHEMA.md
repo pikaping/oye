@@ -16,6 +16,27 @@ To check files against this format, see [Validating](README.md#validating).
 | `source`    | string    | no       | Origin of the entry: `collected`, `synthetic` or `inbox`. |
 | `notes`     | string    | no       | Free-form text for annotators. |
 
+## Schema version
+
+The current schema version is **0.2** (see `version` in [`schema.json`](schema.json)).
+
+### Changes from v0.1
+
+- Added the optional `source` field (`collected`, `synthetic` or `inbox`).
+- Added the optional `notes` field (free-form text for annotators).
+- No existing field was changed or removed.
+
+### Backward compatibility
+
+Every valid v0.1 entry is still valid in v0.2, because both new fields are optional.
+Existing files need no migration.
+
+### `synthetic` and `source`
+
+`synthetic` is the authority on whether an entry was generated. `source` is
+informational only and is not validated against `synthetic`; if they disagree,
+trust `synthetic`.
+
 ## Features
 
 | Feature | Definition | Example |
@@ -35,6 +56,12 @@ To check files against this format, see [Validating](README.md#validating).
 
 ```json
 {"id": "oye-0001", "text": "oye, quiero cancelar mi pedido, ¿se puede o k?", "intent": "cancel_order", "region": "es-ES", "features": ["filler", "slang", "typo"], "synthetic": false}
+```
+
+A v0.2 entry using the optional fields:
+
+```json
+{"id": "oye-0002", "text": "q hora abren mañana??", "intent": "opening_hours", "region": "es-MX", "features": ["abbreviation", "typo", "repeated-punctuation"], "synthetic": false, "source": "inbox", "notes": "Imported from the inbox."}
 ```
 
 Phrases must not contain real names, phone numbers, emails or other personal data.
