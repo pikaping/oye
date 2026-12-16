@@ -15,6 +15,8 @@ REQUIRED_FIELDS: tuple[str, ...] = tuple(_SCHEMA["required"])
 ALLOWED_FIELDS: frozenset[str] = frozenset(_SCHEMA["properties"])
 FEATURES: frozenset[str] = frozenset(_SCHEMA["properties"]["features"]["items"]["enum"])
 REGIONS: tuple[str, ...] = tuple(_SCHEMA["properties"]["region"]["enum"])
+SOURCES: tuple[str, ...] = tuple(_SCHEMA["properties"]["source"]["enum"])
+SCHEMA_VERSION: str = _SCHEMA["version"]
 _ID_RE = re.compile(_SCHEMA["properties"]["id"]["pattern"])
 
 
@@ -32,6 +34,8 @@ class Entry:
     region: str
     features: tuple[str, ...]
     synthetic: bool = False
+    source: str | None = None
+    notes: str | None = None
 
 
 def validate_entry(obj: Any) -> Entry:
@@ -72,6 +76,14 @@ def validate_entry(obj: Any) -> Entry:
     synthetic = obj.get("synthetic", False)
     if not isinstance(synthetic, bool):
         raise CorpusError("field 'synthetic' must be a boolean")
+    source = obj.get("source")
+    if source is not None and source not in SOURCES:
+        raise CorpusError(
+            f"unknown source {source!r}; expected one of: {', '.join(SOURCES)}"
+        )
+    notes = obj.get("notes")
+    if notes is not None and not isinstance(notes, str):
+        raise CorpusError("field 'notes' must be a string")
     return Entry(
         id=obj["id"],
         text=obj["text"],
@@ -79,6 +91,8 @@ def validate_entry(obj: Any) -> Entry:
         region=obj["region"],
         features=tuple(features),
         synthetic=synthetic,
+        source=source,
+        notes=notes,
     )
 
 

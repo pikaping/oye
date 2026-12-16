@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/oye/oye/corpus/schema.json",
-  "title": "Oye Corpus entry",
+  "title": "Oye Corpus entry v0.2",
+  "version": "0.2",
   "description": "One line of a corpus JSONL file.",
   "type": "object",
   "required": ["id", "text", "intent", "region", "features"],
@@ -18,6 +19,8 @@
         "enum": ["slang", "ellipsis", "typo", "diminutive", "code-switching", "filler", "abbreviation", "emoji", "repeated-punctuation", "missing-opening-mark"]
       }
     },
-    "synthetic": {"type": "boolean", "default": false}
+    "synthetic": {"type": "boolean", "default": false},
+    "source": {"enum": ["collected", "synthetic", "inbox"]},
+    "notes": {"type": "string"}
   }
 }

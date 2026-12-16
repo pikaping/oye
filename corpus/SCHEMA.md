@@ -13,6 +13,8 @@ To check files against this format, see [Validating](README.md#validating).
 | `region`    | string    | yes      | Closed set: `es-ES`, `es-MX`, `es-AR`, `es-CO`, `es-CL`, `es-PE`, `es-VE`, `es-UY`, `neutral`. Any other value is a validation error. See the [labeling guide](LABELING.md#region-format). |
 | `features`  | string[]  | yes      | Closed set: `slang`, `ellipsis`, `typo`, `diminutive`, `code-switching`, `filler`, `abbreviation`, `emoji`, `repeated-punctuation`, `missing-opening-mark`. See [Features](#features). |
 | `synthetic` | boolean   | no       | `true` if generated rather than collected. Defaults to `false`. |
+| `source`    | string    | no       | Origin of the entry: `collected`, `synthetic` or `inbox`. |
+| `notes`     | string    | no       | Free-form text for annotators. |
 
 ## Features
 

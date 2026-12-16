@@ -46,7 +46,7 @@ def test_schema_is_closed_and_id_pattern() -> None:
     schema = load_schema()
     assert schema["additionalProperties"] is False
     assert set(schema["properties"]) == {
-        "id", "text", "intent", "region", "features", "synthetic",
+        "id", "text", "intent", "region", "features", "synthetic", "source", "notes",
     }
     pattern = re.compile(schema["properties"]["id"]["pattern"])
     assert pattern.match("oye-0001")
@@ -89,3 +89,59 @@ def test_schema_region_closed_set() -> None:
         "es-ES", "es-MX", "es-AR", "es-CO", "es-CL",
         "es-PE", "es-VE", "es-UY", "neutral",
     }
+
+
+def test_schema_v02_marker_and_title() -> None:
+    schema = load_schema()
+    assert schema["version"] == "0.2"
+    assert schema["title"] == "Oye Corpus entry v0.2"
+
+
+def test_schema_v02_optional_fields() -> None:
+    schema = load_schema()
+    assert set(schema["required"]) == {"id", "text", "intent", "region", "features"}
+    assert schema["additionalProperties"] is False
+    assert set(schema["properties"]["source"]["enum"]) == {"collected", "synthetic", "inbox"}
+    assert schema["properties"]["notes"]["type"] == "string"
+    assert "source" not in schema["required"]
+    assert "notes" not in schema["required"]
+
+
+_BASE = {"id": "oye-0001", "text": "ola", "intent": "greet", "region": "neutral", "features": []}
+
+
+def test_loader_accepts_new_optional_fields() -> None:
+    from corpus.loader import validate_entry
+
+    entry = validate_entry({**_BASE, "source": "inbox", "notes": "libre"})
+    assert entry.source == "inbox"
+    assert entry.notes == "libre"
+    assert validate_entry(_BASE).source is None
+
+
+def test_loader_rejects_invalid_source_notes_and_unknown_fields() -> None:
+    import pytest
+
+    from corpus.loader import CorpusError, validate_entry
+
+    with pytest.raises(CorpusError, match="source"):
+        validate_entry({**_BASE, "source": "scraped"})
+    with pytest.raises(CorpusError, match="notes"):
+        validate_entry({**_BASE, "notes": 3})
+    with pytest.raises(CorpusError, match="unknown field"):
+        validate_entry({**_BASE, "extra": 1})
+
+
+def test_validate_paths_reports_bad_source(tmp_path: Path) -> None:
+    from corpus.validate import validate_paths
+
+    f = tmp_path / "x.jsonl"
+    f.write_text(json.dumps({**_BASE, "source": "nope"}) + "\n", encoding="utf-8")
+    assert [i.code for i in validate_paths([f])] == ["invalid-entry"]
+
+
+def test_existing_data_validates() -> None:
+    from corpus.validate import validate_paths
+
+    errors = [i for i in validate_paths([CORPUS / "data"]) if i.severity == "error"]
+    assert errors == []
