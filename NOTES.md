@@ -7,6 +7,7 @@
 - Test de recorte de cuota `typo` en `generate_batch` (descarte de variantes sin typo desde el final). → en roadmap
 - El generador fake no marca `typo` si el texto fuente empieza por `¿`. → en roadmap
 - `oye run` sobre directorio sin *.jsonl produce informe vacío sin aviso. → en roadmap
+- El entorno de la sesión no trae `pyyaml` y `pytest` falla en la recolección de `tests/test_ci_corpus_workflow.py`; instalar `pip install -e .[dev]` al preparar el entorno.
 
 ## Pendiente del autor
 
