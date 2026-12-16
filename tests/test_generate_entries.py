@@ -2,8 +2,11 @@
 
 from pathlib import Path
 
+import pytest
+
 from corpus.loader import FEATURES, Entry, load_corpus
-from oye.generate.entries import build_variant_entries, write_jsonl
+from oye.generate.base import FakeVariantGenerator
+from oye.generate.entries import build_variant_entries, infer_features, write_jsonl
 
 SRC = Entry(
     id="oye-0001",
@@ -13,6 +16,41 @@ SRC = Entry(
     features=("slang",),
     synthetic=False,
 )
+
+
+@pytest.mark.parametrize(
+    ("source", "variant", "expect_typo"),
+    [
+        ("¿Cuánto tengo?", "cuanto tengo?", True),
+        ("¿Cuánto tengo?", "¿cuánto tengo?", True),
+        ("¿Cuánto tengo?", "¿Cuánto tengo?!", False),
+        ("Cuánto tengo", "Cuánto tengo ya", False),
+        ("Hola qué tal", "hola qué tal", True),
+        ("hola qué tal", "Hola qué tal", False),
+    ],
+)
+def test_infer_features_typo_ignores_opening_marks(
+    source: str, variant: str, expect_typo: bool
+) -> None:
+    assert ("typo" in infer_features(source, variant)) is expect_typo
+
+
+def test_fake_generator_on_entry_starting_with_question_mark() -> None:
+    src = Entry(
+        id="oye-0002",
+        text="¿Cuánto tengo?",
+        intent="balance",
+        region="es-MX",
+        features=("slang",),
+        synthetic=False,
+    )
+    texts = FakeVariantGenerator().generate(src, 3)
+    out = build_variant_entries(src, texts, 10)
+    assert len(out) == 3
+    assert any(e.text[:1] == "c" or e.text[:2] == "¿c" for e in out)
+    for e in out:
+        if e.text.lstrip("¿¡")[:1].islower():
+            assert "typo" in e.features
 
 
 def test_inherits_and_synthetic() -> None:

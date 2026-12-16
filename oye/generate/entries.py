@@ -21,6 +21,12 @@ def _strip_accents(text: str) -> str:
     return unicodedata.normalize("NFC", kept)
 
 
+def _first_letter(text: str) -> str:
+    """Return the first alphabetic character, skipping leading ``¿``/``¡``."""
+    stripped = text.lstrip("¿¡ ")
+    return stripped[:1] if stripped[:1].isalpha() else ""
+
+
 def infer_features(source_text: str, text: str) -> tuple[str, ...]:
     """Infer coarse features of ``text`` (a variant of ``source_text``)."""
     found: list[str] = []
@@ -30,7 +36,8 @@ def infer_features(source_text: str, text: str) -> tuple[str, ...]:
     lost_accents = accents(text) < accents(source_text) and any(
         c.isalpha() for c in text
     )
-    lowercased = source_text[:1].isupper() and text[:1].islower()
+    src_first, new_first = _first_letter(source_text), _first_letter(text)
+    lowercased = src_first.isupper() and new_first.islower()
     if lost_accents or lowercased:
         found.append("typo")
     if (("?" in text and "¿" not in text) or ("!" in text and "¡" not in text)) and (
