@@ -40,3 +40,10 @@ def test_guide_linked_from_schema_and_readme() -> None:
     readme = CORPUS / "README.md"
     if readme.exists():
         assert "LABELING.md" in readme.read_text(encoding="utf-8")
+
+
+def test_guide_documents_source_and_notes() -> None:
+    text = _text()
+    assert "`source`" in text
+    assert "`notes`" in text
+    assert "SCHEMA.md#schema-version" in text

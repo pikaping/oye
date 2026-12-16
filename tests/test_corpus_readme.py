@@ -53,3 +53,10 @@ def test_documented_command_matches_real_cli(capsys) -> None:
 def test_schema_links_to_validating_section() -> None:
     schema = (ROOT / "corpus" / "SCHEMA.md").read_text(encoding="utf-8")
     assert "README.md#validating" in schema
+
+
+def test_readme_documents_optional_source_and_notes() -> None:
+    assert "`source`" in README
+    assert "`notes`" in README
+    assert "SCHEMA.md#schema-version" in README
+    assert "Spanish" in README

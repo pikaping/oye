@@ -15,8 +15,11 @@ Files in `corpus/data/` are JSONL (UTF-8, one JSON object per line). Each entry 
 | `region`    | `es-ES`, `es-MX`, `es-AR`, `neutral`, ... |
 | `features`  | Linguistic features from a closed set (`slang`, `ellipsis`, `typo`, ...). |
 | `synthetic` | `true` if the phrase was generated rather than collected. Defaults to `false`. |
+| `source`    | Optional. Origin of the entry: `collected`, `synthetic` or `inbox`. |
+| `notes`     | Optional. Free-form text for annotators. |
 
 See [SCHEMA.md](SCHEMA.md) and [schema.json](schema.json) for the full definition.
+The [Schema version](SCHEMA.md#schema-version) section lists what changed between versions.
 
 ## Loading
 

@@ -119,6 +119,17 @@ How to choose:
 - `false`: genuinely collected from a real person, anonymized.
 - Default is `false`, so always set it explicitly. When unsure, use `true`.
 
+## The `source` and `notes` fields
+
+Both are optional (schema v0.2); see [`SCHEMA.md`](SCHEMA.md#schema-version).
+
+- `source`: set it when the origin is worth recording: `collected` (gathered from real speech),
+  `synthetic` (written or generated) or `inbox` (imported from `corpus/inbox/`). It never replaces `synthetic`,
+  which stays the authority on whether a phrase was generated. Leave it out when there is nothing to add.
+- `notes`: set it only when an annotator needs context that the other fields cannot carry, such as why a
+  borderline feature was chosen. Keep it short, in English, and free of personal data. Never use it to
+  describe a correction of the text.
+
 ## Anonymization
 
 Phrases must not contain real:
