@@ -27,6 +27,15 @@ SRC = Entry(
         ("Cuánto tengo", "Cuánto tengo ya", False),
         ("Hola qué tal", "hola qué tal", True),
         ("hola qué tal", "Hola qué tal", False),
+        ("Qué lío con la tarjeta", "Qué lio con la tarjeta", True),
+        ("Dime cuánto tengo", "Dime cuanto tengo", True),
+        ("Dime el saldo, wey", "Dime el zaldo, wey", True),
+        ("Dime el saldo, wey", "Dime el slado, wey", True),
+        ("Dime el saldo, wey", "Dime el SALDO, wey", False),
+        ("Dime el saldo, wey", "Dime el saldo, wey jaja", False),
+        ("Ola, kiero ver mi saldo", "ola, kiero ver mi saldo", True),
+        ("Xfa, ¿cuánto me queda?", "xfa, cuanto me queda?", True),
+        ("Mi tarjeta no va", "Mi tarjeta no ba", True),
     ],
 )
 def test_infer_features_typo_ignores_opening_marks(
@@ -44,9 +53,9 @@ def test_fake_generator_on_entry_starting_with_question_mark() -> None:
         features=("slang",),
         synthetic=False,
     )
-    texts = FakeVariantGenerator().generate(src, 3)
+    texts = FakeVariantGenerator().generate(src, 5)
     out = build_variant_entries(src, texts, 10)
-    assert len(out) == 3
+    assert len(out) == 5
     assert any(e.text[:1] == "c" or e.text[:2] == "¿c" for e in out)
     for e in out:
         if e.text.lstrip("¿¡")[:1].islower():

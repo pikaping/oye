@@ -76,6 +76,15 @@ def test_typo_quota_trim_leaves_no_id_gaps_when_typo_is_early() -> None:
     assert [e.id for e in out] == [f"oye-{8 + i:04d}" for i in range(3)]
 
 
+def test_capitalised_typo_variants_meet_quota() -> None:
+    gen = Fixed(["Me puedes decir mi zaldo, por favor", PLAIN[0], PLAIN[1], PLAIN[2]])
+    out = generate_batch(SRC[:1], gen, 4)
+    typo = [e for e in out if "typo" in e.features]
+    assert [e.text for e in typo] == ["Me puedes decir mi zaldo, por favor"]
+    assert typo[0].text[:1].isupper()
+    assert 3 * len(typo) >= len(out)
+
+
 def test_batch_meeting_quota_is_not_trimmed() -> None:
     gen = Fixed([PLAIN[0], PLAIN[1], TYPO, "dime mi saldo xfa"])
     out = generate_batch(SRC[:1], gen, 4)

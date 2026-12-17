@@ -27,6 +27,27 @@ def _first_letter(text: str) -> str:
     return stripped[:1] if stripped[:1].isalpha() else ""
 
 
+def _swapped_letters(source: str, text: str) -> bool:
+    """Return True if ``text`` differs from ``source`` by one changed letter.
+
+    Also true for two adjacent letters transposed. Case-only differences do not
+    count (those are handled by the lowercase rule).
+    """
+    a, b = source.lower(), text.lower()
+    if len(a) != len(b):
+        return False
+    diff = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+    if len(diff) == 1:
+        i = diff[0]
+        return a[i].isalpha() and b[i].isalpha()
+    if len(diff) == 2 and diff[1] == diff[0] + 1:
+        i, j = diff
+        return (
+            a[i] == b[j] and a[j] == b[i] and all(c.isalpha() for c in (a[i], a[j]))
+        )
+    return False
+
+
 def infer_features(source_text: str, text: str) -> tuple[str, ...]:
     """Infer coarse features of ``text`` (a variant of ``source_text``)."""
     found: list[str] = []
@@ -38,7 +59,7 @@ def infer_features(source_text: str, text: str) -> tuple[str, ...]:
     )
     src_first, new_first = _first_letter(source_text), _first_letter(text)
     lowercased = src_first.isupper() and new_first.islower()
-    if lost_accents or lowercased:
+    if lost_accents or lowercased or _swapped_letters(source_text, text):
         found.append("typo")
     if (("?" in text and "¿" not in text) or ("!" in text and "¡" not in text)) and (
         "¿" in source_text or "¡" in source_text

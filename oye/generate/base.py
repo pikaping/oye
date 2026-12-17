@@ -33,8 +33,24 @@ def _xfa(text: str) -> str:
     return re.sub(r"por favor", "xfa", text, flags=re.IGNORECASE)
 
 
+_LETTER_SWAPS = {"v": "b", "b": "v", "s": "z", "c": "k", "z": "s"}
+
+
+def _swap_letter(text: str) -> str:
+    """Change the first swappable letter (v/b, s/z, c/k), keeping its case."""
+    for i, ch in enumerate(text):
+        repl = _LETTER_SWAPS.get(ch.lower())
+        if repl:
+            return text[:i] + (repl.upper() if ch.isupper() else repl) + text[i + 1 :]
+    return text
+
+
+# Order matters: typo transforms (accents, letter swap, lowercase) alternate
+# with non-typo ones so a batch meets the one-third typo quota without every
+# variant starting in lowercase.
 _TRANSFORMS: tuple[Callable[[str], str], ...] = (
     _strip_accents,
+    _swap_letter,
     _strip_opening,
     _xfa,
     str.lower,

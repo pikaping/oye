@@ -37,6 +37,17 @@ def test_transformations_applied() -> None:
     assert any(v == v.lower() for v in out)
 
 
+def test_typo_quota_without_all_lowercase() -> None:
+    from oye.generate.entries import infer_features
+
+    entry = _entry("Qué lío con la tarjeta, wey")
+    out = FakeVariantGenerator().generate(entry, 6)
+    typos = [v for v in out if "typo" in infer_features(entry.text, v)]
+    assert len(typos) * 3 >= len(out)
+    assert any(v[:1].isupper() for v in typos)
+    assert any(v[:1].islower() for v in typos)
+
+
 def test_already_plain_text_still_gives_variants() -> None:
     out = FakeVariantGenerator().generate(_entry("hola"), 4)
     assert len(set(out)) == 4 and "hola" not in out
