@@ -42,6 +42,14 @@ def test_guide_linked_from_schema_and_readme() -> None:
         assert "LABELING.md" in readme.read_text(encoding="utf-8")
 
 
+def test_guide_mentions_quality_rule_codes_and_median() -> None:
+    text = _text()
+    for code in ("no-colloquial-feature", "low-typo-ratio", "long-median-length"):
+        assert f"`{code}`" in text, code
+    assert "median" in text
+    assert "6 words" in text
+
+
 def test_guide_documents_source_and_notes() -> None:
     text = _text()
     assert "`source`" in text

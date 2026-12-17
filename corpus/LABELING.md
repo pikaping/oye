@@ -27,7 +27,7 @@ Omitted words, telegraphic phrasing, or trailing off.
 ### `typo`
 Omitted accents, swapped or changed letters, missing capitals where expected.
 - Positive: `cancela el pedio ya`, `Cuanto me queda en la cuenta?`, `Cancelame` (missing accent).
-- Borderline: all-lowercase text typed on purpose in a chat style counts as `typo` (missing capitals). Deliberate SMS spellings (`q`, `k`) are `abbreviation`, not `typo`.
+- Borderline: all-lowercase text typed on purpose in a chat style counts as `typo` (missing capitals), but `typo` does not require a lowercase initial: about 80% of real messages start with a capital, and omitted accents or a changed or transposed letter are enough. Deliberate SMS spellings (`q`, `k`) are `abbreviation`, not `typo`.
 
 ### `diminutive`
 Diminutive suffixes (-ito, -ita, -illo).
@@ -67,12 +67,14 @@ A question or exclamation lacking the opening `¿` or `¡`.
 
 ## Quality rules checked by the validator
 
-`python -m corpus.validate` applies two rules to synthetic entries. Both are warnings and fail with `--strict`.
+`python -m corpus.validate` applies three rules to synthetic entries. All are warnings; the first two fail with `--strict`.
 
 - `no-colloquial-feature`: every synthetic phrase needs at least one feature. Do not write standard,
   complete phrases such as a customer-service manual would.
 - `low-typo-ratio`: at least one third of the synthetic entries in a file must carry `typo`
-  (omitted accents, changed letters, no capitals, no opening marks).
+  (omitted accents, changed or transposed letters, no capitals, no opening marks).
+- `long-median-length`: the median length of the synthetic entries should stay near 6 words, as in real chat.
+  It warns above 10 words and does not break `--strict`.
 
 The opening `¿` is optional: real chat rarely uses it, so its absence is never a problem.
 Use `--ignore CODE` to skip a rule when you have a good reason.

@@ -30,5 +30,13 @@ def test_json_examples_validate() -> None:
             validate_entry(json.loads(line))
 
 
+def test_style_calibration_section() -> None:
+    assert "## Style calibration" in DOC
+    assert "`low-typo-ratio`" in DOC
+    assert "`long-median-length`" in DOC
+    assert "median" in DOC and "6 words" in DOC and "10 words" in DOC
+    assert "does not require a lowercase initial" in DOC or "lowercase initial is not required" in DOC
+
+
 def test_v02_example_uses_new_fields() -> None:
     assert '"source"' in DOC and '"notes"' in DOC

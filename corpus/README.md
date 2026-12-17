@@ -58,10 +58,12 @@ Duplicates:
 
 Warnings do not change the exit code unless you pass `--strict`, which treats them as errors.
 
-Quality rules (both are warnings, so they fail only with `--strict`):
+Quality rules (warnings; the first two fail only with `--strict`):
 
 - `no-colloquial-feature`: a synthetic entry has an empty `features` list, so it is not colloquial.
 - `low-typo-ratio`: in a file, fewer than one third of the synthetic entries carry `typo`.
+- `long-median-length`: the median length of the synthetic entries is above 10 words (target is about 6).
+  It never breaks `--strict`.
 
 Region statistics: the CLI prints an "Entries per region" summary (count and share per region).
 The `region-concentration` warning is emitted when one region holds more than 40 % of all entries (only checked with at least 10 entries).

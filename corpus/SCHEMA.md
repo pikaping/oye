@@ -43,7 +43,7 @@ trust `synthetic`.
 |---------|------------|---------|
 | `slang` | Informal or regional vocabulary. | `ostia q me ha llegado otra cosa` |
 | `ellipsis` | Omitted words or trailing-off; includes telegraphic phrases (no verb or subject). | `el producto ha llegado roto y encima tarde...`, `cita jueves tarde` |
-| `typo` | Omitted accents, swapped letters, missing capitals. | `Cuanto me queda en la cuenta?` |
+| `typo` | Omitted accents, changed or transposed letters, missing capitals. A lowercase initial is not required. | `Cuanto me queda en la cuenta?`, `cancela el pedio ya` |
 | `diminutive` | Diminutive suffixes. | `un momentito` |
 | `code-switching` | Mixing Spanish with another language. | `me hace falta el refund` |
 | `filler` | Discourse fillers and openers. | `a ver es que...` |
@@ -51,6 +51,21 @@ trust `synthetic`.
 | `emoji` | Contains one or more emoji. | `me ha llegado otra cosa 🤣` |
 | `repeated-punctuation` | Repeated `?`, `!` or `.` marks (`??`, `!!`, `...`). | `ok perfe, gracias!!` |
 | `missing-opening-mark` | A question (or exclamation) lacking the opening `¿` (or `¡`). | `A que hora abris mañana?` |
+
+## Style calibration
+
+The rules below follow how people really write in chat.
+
+- `typo` does not require a lowercase initial: about 80% of real messages start with a capital letter.
+  A phrase can carry `typo` through omitted accents, a changed or transposed letter, and so on.
+- A missing opening `¿` is the norm, not a defect. It is never required and never penalized.
+- Target median length: about 6 words per phrase. Real chat messages are short.
+
+The validator enforces this with two warnings:
+
+- `low-typo-ratio`: fewer than one third of the synthetic entries in a file carry `typo`.
+- `long-median-length`: the median length of the synthetic entries exceeds 10 words. It is a warning
+  that does not break `--strict`.
 
 ## Example
 
