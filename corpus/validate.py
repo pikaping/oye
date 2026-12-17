@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import statistics
 import sys
 import unicodedata
 from collections import defaultdict
@@ -29,6 +30,10 @@ from corpus.loader import CorpusError, Entry, validate_entry
 
 _PUNCT_RE = re.compile(r"[^\w\s]|_", re.UNICODE)
 _SPACE_RE = re.compile(r"\s+")
+
+
+LONG_MEDIAN_WORDS = 10
+TARGET_MEDIAN_WORDS = 6
 
 
 def normalize_text(text: str) -> str:
@@ -87,7 +92,7 @@ REGION_MAX_SHARE = 0.4
 REGION_MIN_ENTRIES = 10
 
 # Warnings with these codes are informational: ``--strict`` does not fail on them.
-NON_STRICT_CODES = frozenset({"region-concentration"})
+NON_STRICT_CODES = frozenset({"region-concentration", "long-median-length"})
 
 
 def region_counts(entries: Iterable[Entry]) -> dict[str, int]:
@@ -220,6 +225,24 @@ def _scan(paths: Iterable[str | Path]) -> tuple[list[Issue], list[Entry]]:
                     "low-typo-ratio",
                     f"only {typos} of {total} synthetic entries ({typos / total:.0%}) "
                     "have 'typo'; at least one third is expected",
+                    "warning",
+                )
+            )
+
+    synth_words: dict[str, list[int]] = defaultdict(list)
+    for name, _lineno, entry in located:
+        if entry.synthetic:
+            synth_words[name].append(len(entry.text.split()))
+    for name, counts in synth_words.items():
+        median = statistics.median(counts)
+        if median > LONG_MEDIAN_WORDS:
+            issues.append(
+                Issue(
+                    name,
+                    0,
+                    "long-median-length",
+                    f"median of {median:g} words in synthetic entries exceeds "
+                    f"{LONG_MEDIAN_WORDS}; the target is about {TARGET_MEDIAN_WORDS}",
                     "warning",
                 )
             )

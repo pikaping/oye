@@ -140,3 +140,75 @@ def test_unknown_region_is_an_error(tmp_path: Path, region: str) -> None:
     assert issues[0].severity == "error"
     assert "unknown region" in issues[0].message
     assert repr(region) in issues[0].message
+
+
+def _write_words(path: Path, *, synthetic: bool, words: int) -> Path:
+    first = sorted(Path("corpus/data").glob("*.jsonl"))[0]
+    data = json.loads(first.read_text(encoding="utf-8").splitlines()[0])
+    data.update(
+        id="oye-9002",
+        text=" ".join(["palabra"] * words),
+        features=["typo"],
+        synthetic=synthetic,
+    )
+    path.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def test_median_length_in_range_does_not_warn(tmp_path: Path) -> None:
+    f = _write_words(tmp_path / "a.jsonl", synthetic=True, words=6)
+    assert "long-median-length" not in _codes(f)
+
+
+def test_median_length_too_long_warns(tmp_path: Path) -> None:
+    f = _write_words(tmp_path / "a.jsonl", synthetic=True, words=15)
+    issues = [i for i in validate_paths([f]) if i.code == "long-median-length"]
+    assert len(issues) == 1
+    assert issues[0].severity == "warning"
+
+
+def test_median_length_ignores_real_entries(tmp_path: Path) -> None:
+    f = _write_words(tmp_path / "a.jsonl", synthetic=False, words=15)
+    assert "long-median-length" not in _codes(f)
+
+
+def test_median_length_can_be_ignored(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    f = _write_words(tmp_path / "a.jsonl", synthetic=True, words=15)
+    assert main([str(f)]) == 0
+    assert "long-median-length" in capsys.readouterr().out
+    assert main(["--ignore", "long-median-length", str(f)]) == 0
+    assert "long-median-length" not in capsys.readouterr().out
+
+
+def test_median_length_boundary_is_not_a_warning(tmp_path: Path) -> None:
+    f = _write_words(tmp_path / "a.jsonl", synthetic=True, words=10)
+    assert "long-median-length" not in _codes(f)
+    f = _write_words(tmp_path / "b.jsonl", synthetic=True, words=11)
+    assert "long-median-length" in _codes(f)
+
+
+def test_long_median_length_is_non_strict() -> None:
+    from corpus.validate import NON_STRICT_CODES
+
+    assert "long-median-length" in NON_STRICT_CODES
+
+
+def test_long_median_length_does_not_break_strict(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    f = _write_words(tmp_path / "a.jsonl", synthetic=True, words=15)
+    assert main(["--strict", str(f)]) == 0
+    assert "long-median-length" in capsys.readouterr().out
+
+
+def test_median_uses_median_not_mean(tmp_path: Path) -> None:
+    base = _write_words(tmp_path / "seed.jsonl", synthetic=True, words=3)
+    row = json.loads(base.read_text(encoding="utf-8").splitlines()[0])
+    rows = []
+    # Short ones plus one very long outlier: mean is high, median is low.
+    for n, words in enumerate([3, 4, 3, 80], start=1):
+        r = dict(row, id=f"oye-93{n:02d}", text=" ".join(f"w{n}x{k}" for k in range(words)))
+        rows.append(json.dumps(r, ensure_ascii=False))
+    f = tmp_path / "m.jsonl"
+    f.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    assert "long-median-length" not in _codes(f)

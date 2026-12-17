@@ -2,6 +2,7 @@
 
 ## Ideas
 
+- `oye-es-004.jsonl` dispara `long-median-length` (mediana 11 palabras sintéticas, objetivo ~6): acortar sus frases en el próximo hito del corpus; la advertencia es no estricta hasta entonces.
 - Datos de estilo real (chat de ~62.000 mensajes): solo el 1 % de las preguntas lleva "¿"; ~80 % empieza en mayúscula por el autocorrector; mediana de 6 palabras. Ajustar las reglas de calidad del corpus: la falta de "¿" es la norma, las minúsculas iniciales no. → en roadmap
 - El conector Dialogflow CX de `oye/test/` se reutilizará en el hito "Conector Dialogflow CX" (2027-03-08); conviene no duplicarlo.
 - El entorno de la sesión no trae `pyyaml` y `pytest` falla en la recolección de `tests/test_ci_corpus_workflow.py`; instalar `pip install -e .[dev]` al preparar el entorno.
