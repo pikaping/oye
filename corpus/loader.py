@@ -17,6 +17,7 @@ FEATURES: frozenset[str] = frozenset(_SCHEMA["properties"]["features"]["items"][
 REGIONS: tuple[str, ...] = tuple(_SCHEMA["properties"]["region"]["enum"])
 SOURCES: tuple[str, ...] = tuple(_SCHEMA["properties"]["source"]["enum"])
 SCHEMA_VERSION: str = _SCHEMA["version"]
+CORPUS_VERSION: str = "0.3"
 _ID_RE = re.compile(_SCHEMA["properties"]["id"]["pattern"])
 
 

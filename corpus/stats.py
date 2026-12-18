@@ -6,9 +6,14 @@ files (see ``schema.json``). A missing ``synthetic`` field means ``False``.
 
 from __future__ import annotations
 
+import json
+import sys
 from collections.abc import Iterable, Mapping, Sequence
 from statistics import median
+from pathlib import Path
 from typing import Any, TypedDict
+
+from corpus.loader import CORPUS_VERSION
 
 Entry = Mapping[str, Any]
 
@@ -79,3 +84,41 @@ def style_stats(entries: Iterable[Entry]) -> dict[str, GroupStats]:
     synthetic = [e for e in items if e.get("synthetic", False)]
     real = [e for e in items if not e.get("synthetic", False)]
     return {"synthetic": group_stats(synthetic), "real": group_stats(real)}
+
+
+DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+def _read_entries(paths: Sequence[Path]) -> list[Entry]:
+    """Read raw entry mappings from JSONL files or directories of them."""
+    files: list[Path] = []
+    for path in paths:
+        files.extend(sorted(path.glob("*.jsonl")) if path.is_dir() else [path])
+    entries: list[Entry] = []
+    for file in files:
+        with file.open(encoding="utf-8") as fh:
+            entries.extend(json.loads(line) for line in fh if line.strip())
+    return entries
+
+
+def format_stats(stats: Mapping[str, GroupStats]) -> str:
+    """Render style statistics as text, headed by the corpus version."""
+    lines = [f"Oye Corpus v{CORPUS_VERSION}"]
+    for name, g in stats.items():
+        lines.append(
+            f"{name}: count={g['count']} median_words={g['median_words']:.1f} "
+            f"lowercase_start={g['pct_lowercase_start']:.1f}% typo={g['pct_typo']:.1f}%"
+        )
+    return "\n".join(lines)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Print style statistics for the given paths (default: corpus/data/)."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    paths = [Path(a) for a in args] or [DEFAULT_DATA_DIR]
+    print(format_stats(style_stats(_read_entries(paths))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
