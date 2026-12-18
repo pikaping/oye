@@ -23,7 +23,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-02-22 · Release Oye Corpus v0.3
 
 ## Fase 2 · Oye Test
-- [ ] 2027-03-01 · Paquete `oye`: CLI, estructura y tests
+- [ ] 2027-03-01 · Paquete `oye`: consolidar empaquetado y cobertura (el CLI `validate`/`run`/`anonymize` ya existe): `py.typed`, versión única, subcomando `oye stats` (reutiliza `corpus.stats`), documentar todos los subcomandos en `docs/cli.md` y tests de extremo a extremo del punto de entrada (propuesto: el hito original se solapaba con el CLI ya hecho)
 - [ ] 2027-03-08 · Conector Dialogflow CX
 - [ ] 2027-03-15 · `oye test` ejecuta el corpus y guarda resultados
 - [ ] 2027-03-22 · Informe de resultados en HTML
