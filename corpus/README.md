@@ -20,6 +20,7 @@ Files in `corpus/data/` are JSONL (UTF-8, one JSON object per line). Each entry 
 
 See [SCHEMA.md](SCHEMA.md) and [schema.json](schema.json) for the full definition.
 The [Schema version](SCHEMA.md#schema-version) section lists what changed between versions.
+The [changelog](CHANGELOG.md) lists what changed between corpus releases.
 
 ## Loading
 
