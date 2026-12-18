@@ -19,6 +19,7 @@ Files in `corpus/data/` are JSONL (UTF-8, one JSON object per line). Each entry 
 | `notes`     | Optional. Free-form text for annotators. |
 
 See [SCHEMA.md](SCHEMA.md) and [schema.json](schema.json) for the full definition.
+The current schema version is **0.2**.
 The [Schema version](SCHEMA.md#schema-version) section lists what changed between versions.
 The [changelog](CHANGELOG.md) lists what changed between corpus releases.
 
@@ -110,6 +111,19 @@ See the [labeling guide](LABELING.md) for feature criteria, intents, regions and
 Phrases must never contain real names, phone numbers, emails, addresses or any other personal data.
 Replace or invent such details before contributing.
 See the [anonymization guide](../docs/anonymization.md).
+
+## Release checklist
+
+Run these from the repository root before cutting a corpus release (nothing here publishes anything):
+
+```
+python -m corpus.validate --strict      # no errors, no strict warnings
+pytest                                  # includes tests/test_corpus_release.py
+python -m corpus.stats                  # sanity-check counts per region and intent
+```
+
+Then check that the phrase count in [CHANGELOG.md](CHANGELOG.md) matches the data
+and that the schema version in this README and in SCHEMA.md matches `version` in `schema.json`.
 
 ## Synthetic phrases
 
