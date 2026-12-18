@@ -20,7 +20,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-02-08 · `oye run --fail-under <tasa>` con código de salida distinto de cero cuando la tasa de aciertos queda por debajo del umbral (propuesto: sin él el CLI no sirve como puerta de calidad en CI, que es el uso principal de Oye Test)
 - [x] 2027-02-08 · Recalibrar las reglas de calidad con los datos de estilo real: minúsculas iniciales no obligatorias en el rasgo `typo`, longitud mediana de ~6 palabras, y documentarlo en el esquema (propuesto: NOTES.md Ideas indica que ~80 % de los mensajes reales empiezan en mayúscula y la mediana es de 6 palabras, lo que choca con parte de las reglas actuales)
 - [ ] 2027-02-15 · Publicación en Hugging Face + tarjeta del dataset (requiere aprobación: cuenta de Hugging Face)
-- [ ] 2027-02-22 · Release Oye Corpus v0.3
+- [x] 2027-02-22 · Release Oye Corpus v0.3
 
 ## Fase 2 · Oye Test
 - [ ] 2027-03-01 · Paquete `oye`: CLI, estructura y tests

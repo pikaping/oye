@@ -5,6 +5,7 @@ Index of the project documentation.
 - [Anonymization guide](anonymization.md): what counts as personal data and how to remove it from corpus phrases.
 - [Oye command line](cli.md): installing and using the `oye` command to validate and run the corpus.
 - [Corpus CI](corpus-ci.md): the GitHub Actions workflow that validates the corpus on pull requests.
+- [Corpus release](corpus-release.md): manual packaging steps, files to include and checksum verification for a corpus release.
 - [Dialogflow CX](dialogflow-cx.md): running the corpus against a Dialogflow CX agent.
 - [Gemini variant generator](gemini-variants.md): generating synthetic colloquial variants from existing entries.
 - [Corpus schema](../corpus/SCHEMA.md): the JSONL schema of Oye Corpus entries.
