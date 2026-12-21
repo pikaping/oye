@@ -97,3 +97,15 @@ oye anonymize FILE [--output FILE] [--check] [--names NAME,NAME]
 
 Replaces personal data in a `.txt` or `.jsonl` file with placeholders.
 See the [anonymization guide](anonymization.md).
+
+## `oye stats`
+
+```bash
+oye stats [PATH ...]
+```
+
+Prints the corpus version and style statistics (count, median words,
+lowercase-start and typo percentages) for synthetic and real phrases,
+reading JSONL files or directories. Without arguments it uses `corpus/data/`.
+Output is identical to `python -m corpus.stats`. A path that does not exist
+prints an error and exits with code 1.

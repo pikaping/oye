@@ -48,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="exit 1 if overall intent accuracy is below RATE (0.0 to 1.0)",
     )
     sub.add_parser("anonymize", help="replace PII in a .txt or .jsonl file", add_help=False)
+    sub.add_parser("stats", help="print style statistics of corpus files", add_help=False)
     return parser
 
 
@@ -113,6 +114,10 @@ def main(argv: list[str] | None = None) -> int:
         from corpus import anonymize as corpus_anonymize
 
         return corpus_anonymize.main(raw[1:])
+    if raw and raw[0] == "stats":
+        from corpus import stats as corpus_stats
+
+        return corpus_stats.main(raw[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:

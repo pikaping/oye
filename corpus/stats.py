@@ -116,6 +116,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Print style statistics for the given paths (default: corpus/data/)."""
     args = list(sys.argv[1:] if argv is None else argv)
     paths = [Path(a) for a in args] or [DEFAULT_DATA_DIR]
+    missing = [p for p in paths if not p.exists()]
+    if missing:
+        print(f"error: path not found: {', '.join(str(p) for p in missing)}", file=sys.stderr)
+        return 1
     print(format_stats(style_stats(_read_entries(paths))))
     return 0
 
