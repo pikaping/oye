@@ -16,6 +16,8 @@ To run against Dialogflow CX, install the optional extra:
 pip install -e ".[dialogflow]"   # or: pip install "oye[dialogflow]"
 ```
 
+Check the installed version with `oye --version`, which prints `oye <version>`.
+
 ## `oye validate`
 
 ```bash

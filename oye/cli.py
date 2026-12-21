@@ -8,6 +8,7 @@ from pathlib import Path
 
 from corpus import validate as corpus_validate
 from corpus.loader import CorpusError
+from oye import __version__
 
 DEFAULT_CORPUS = Path(__file__).resolve().parent.parent / "corpus" / "data"
 
@@ -28,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="oye", description="Test your agents with how people actually talk."
     )
+    parser.add_argument("--version", action="version", version=f"oye {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
     val = sub.add_parser("validate", help="validate Oye Corpus JSONL files")
     val.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
