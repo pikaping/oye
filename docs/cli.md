@@ -16,7 +16,13 @@ To run against Dialogflow CX, install the optional extra:
 pip install -e ".[dialogflow]"   # or: pip install "oye[dialogflow]"
 ```
 
-Check the installed version with `oye --version`, which prints `oye <version>`.
+## `oye --version`
+
+```bash
+oye --version
+```
+
+Prints `oye <version>` and exits with code 0.
 
 ## `oye validate`
 
@@ -27,6 +33,15 @@ oye validate [PATH ...] [--strict] [--ignore CODE]
 - `PATH`: JSONL files or directories. Default: `corpus/data/`.
 - `--strict`: treat warnings as errors.
 - `--ignore CODE`: skip issues with this code. Repeatable.
+
+Exit codes: 0 if the corpus has no errors, 1 if it has errors (or warnings
+with `--strict`).
+
+Example:
+
+```bash
+oye validate corpus/data --strict --ignore region-concentration
+```
 
 ## `oye run`
 
@@ -98,14 +113,36 @@ oye anonymize FILE [--output FILE] [--check] [--names NAME,NAME]
 Replaces personal data in a `.txt` or `.jsonl` file with placeholders.
 See the [anonymization guide](anonymization.md).
 
+- `FILE`: the `.txt` or `.jsonl` file to process.
+- `--output FILE`: write the result to `FILE` (default: stdout).
+- `--check`: do not rewrite anything; only report whether personal data was found.
+- `--names NAME,NAME`: comma-separated proper names to flag.
+
+Exit codes: 0 on success (with `--check`, nothing found), 1 with `--check`
+when personal data is found, 2 for an unsupported or unreadable input.
+
+Example:
+
+```bash
+oye anonymize corpus/inbox/reales.txt --check
+```
+
 ## `oye stats`
 
 ```bash
 oye stats [PATH ...]
 ```
 
+- `PATH`: JSONL files or directories. Default: `corpus/data/`.
+
 Prints the corpus version and style statistics (count, median words,
-lowercase-start and typo percentages) for synthetic and real phrases,
-reading JSONL files or directories. Without arguments it uses `corpus/data/`.
-Output is identical to `python -m corpus.stats`. A path that does not exist
-prints an error and exits with code 1.
+lowercase-start and typo percentages) for synthetic and real phrases.
+Output is identical to `python -m corpus.stats`.
+
+Exit codes: 0 on success, 1 if a path does not exist (an error is printed).
+
+Example:
+
+```bash
+oye stats corpus/data
+```

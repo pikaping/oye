@@ -41,10 +41,21 @@ def test_doc_has_no_cost_figures() -> None:
 
 def test_cited_commands_exist() -> None:
     text = DOC.read_text(encoding="utf-8")
-    subs = _subparsers()
-    cited = set(re.findall(r"`?oye (validate|run)\b", text))
-    assert cited == {"validate", "run"}
-    assert cited <= set(subs)
+    subs = set(_subparsers())
+    cited = set(re.findall(r"oye ([a-z][a-z-]*)\b", text))
+    # "oye command" is prose, not a subcommand; "oye <version>" does not match.
+    cited -= {"command", "corpus"}
+    assert cited <= subs, cited - subs
+
+
+def test_every_subcommand_has_a_section() -> None:
+    text = DOC.read_text(encoding="utf-8")
+    for name in _subparsers():
+        assert f"## `oye {name}`" in text, name
+
+
+def test_version_flag_documented() -> None:
+    assert "oye --version" in DOC.read_text(encoding="utf-8")
 
 
 def test_cited_flags_exist_in_parser() -> None:
@@ -59,9 +70,10 @@ def test_cited_flags_exist_in_parser() -> None:
 
 def test_every_parser_flag_is_documented() -> None:
     text = DOC.read_text(encoding="utf-8")
-    for sub in _subparsers().values():
+    for name, sub in _subparsers().items():
+        section = text.split(f"## `oye {name}`")[1].split("\n## ")[0]
         for flag in _flags(sub) - {"-h", "--help"}:
-            assert flag in text
+            assert f"`{flag}" in section, (name, flag)
 
 
 def test_dialogflow_doc_links_cli_doc() -> None:
