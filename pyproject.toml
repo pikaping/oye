@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oye"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Test your agents with how people actually talk."
 requires-python = ">=3.12"
 license = { text = "Apache-2.0" }
@@ -20,6 +20,12 @@ gemini = ["google-genai>=1"]
 
 [tool.setuptools.packages.find]
 include = ["oye*", "corpus*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "oye.__version__"}
+
+[tool.setuptools.package-data]
+oye = ["py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -28,14 +28,5 @@ def test_subpackages_importable(module: str) -> None:
     assert importlib.import_module(module) is not None
 
 
-def test_version_matches_pyproject() -> None:
-    import tomllib
-
-    import oye
-
-    data = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert data["project"]["version"] == oye.__version__
-
-
 def test_license_exists() -> None:
     assert (ROOT / "LICENSE").is_file()
