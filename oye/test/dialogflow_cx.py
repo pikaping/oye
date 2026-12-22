@@ -15,7 +15,8 @@ Configuration is read from the environment:
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+import time
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from oye.test.agent import AgentReply
@@ -30,6 +31,18 @@ _FALLBACK_MATCH_TYPES = {"NO_MATCH", "NO_INPUT"}
 
 class DialogflowCXConfigError(RuntimeError):
     """Raised when the Dialogflow CX configuration or SDK is missing."""
+
+
+class DialogflowCXError(RuntimeError):
+    """Raised when a Dialogflow CX API call fails."""
+
+
+# Matched by class name so the module never imports `google` at import time.
+_TRANSIENT_ERRORS = {"ServiceUnavailable", "DeadlineExceeded", "ResourceExhausted"}
+_PERMANENT_ERRORS = {
+    "NotFound": "agent or session not found; check project, location and agent id",
+    "PermissionDenied": "permission denied; check the credentials and IAM roles",
+}
 
 
 class DialogflowCXAgent:
@@ -47,7 +60,13 @@ class DialogflowCXAgent:
         language_code: str = "es",
         client: Any | None = None,
         env: Mapping[str, str] | None = None,
+        retries: int = 2,
+        sleep: Callable[[float], None] = time.sleep,
+        backoff: float = 1.0,
     ) -> None:
+        self.retries = max(0, retries)
+        self._sleep = sleep
+        self.backoff = backoff
         environ = os.environ if env is None else env
         self.project = project or environ.get(ENV_PROJECT, "")
         self.location = location or environ.get(ENV_LOCATION, "")
@@ -122,8 +141,33 @@ class DialogflowCXAgent:
                 "language_code": self.language_code,
             },
         }
-        response = self._client.detect_intent(request=request)
+        attempt = 0
+        while True:
+            try:
+                response = self._client.detect_intent(request=request)
+                break
+            except Exception as exc:
+                name = _error_name(exc)
+                if name in _TRANSIENT_ERRORS:
+                    if attempt < self.retries:
+                        attempt += 1
+                        self._sleep(self.backoff * attempt)
+                        continue
+                    raise DialogflowCXError(
+                        f"Dialogflow CX {name} after {attempt + 1} attempts: {exc}"
+                    ) from exc
+                if name in _PERMANENT_ERRORS:
+                    raise DialogflowCXError(
+                        f"Dialogflow CX {_PERMANENT_ERRORS[name]} ({name}): {exc}"
+                    ) from exc
+                raise DialogflowCXError(
+                    f"Dialogflow CX request failed ({name}): {exc}"
+                ) from exc
         return _to_reply(response.query_result)
+
+
+def _error_name(exc: BaseException) -> str:
+    return type(exc).__name__
 
 
 def _to_reply(result: Any) -> AgentReply:

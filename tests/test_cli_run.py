@@ -182,3 +182,21 @@ def test_fail_under_exact_equality(tmp_path, monkeypatch, capsys):
     _half_correct_agent(monkeypatch)
     assert main(["run", "--agent", "fake", str(f), "--fail-under", "0.51"]) == 1
     assert "intent accuracy 50.0% is below --fail-under 51.0%" in capsys.readouterr().err
+
+
+def test_dialogflow_api_error_prints_error_without_traceback(tmp_path, monkeypatch, capsys):
+    from oye.test import dialogflow_cx
+
+    class Failing:
+        def __init__(self) -> None:
+            pass
+
+        def reply(self, text, session_id):
+            raise dialogflow_cx.DialogflowCXError("Dialogflow CX permission denied")
+
+    monkeypatch.setattr(dialogflow_cx, "DialogflowCXAgent", Failing)
+    f = _write(tmp_path / "a.jsonl", 1)
+    assert main(["run", "--agent", "dialogflow", str(f)]) == 1
+    err = capsys.readouterr().err
+    assert "error: Dialogflow CX permission denied" in err
+    assert "Traceback" not in err

@@ -212,7 +212,7 @@ def _install_fake_auth(monkeypatch, creds=None, fail=False):
 
     auth.default = default
     auth.exceptions = exceptions
-    sys.modules["google"].auth = auth
+    monkeypatch.setattr(sys.modules["google"], "auth", auth, raising=False)
     monkeypatch.setitem(sys.modules, "google.auth", auth)
     monkeypatch.setitem(sys.modules, "google.auth.exceptions", exceptions)
 
@@ -224,3 +224,80 @@ def test_builds_sdk_client_global_and_regional(monkeypatch):
     DialogflowCXAgent(env={**FULL_ENV, "DIALOGFLOW_CX_LOCATION": "europe-west1"})
     assert created[0] == {}
     assert created[1] == {"api_endpoint": "europe-west1-dialogflow.googleapis.com"}
+
+
+# --- error handling and retries ---
+
+def _flaky_client(errors, result=None):
+    result = result or _result("INTENT")
+
+    class Flaky(FakeClient):
+        def __init__(self):
+            super().__init__(result)
+            self.calls = 0
+
+        def detect_intent(self, request):
+            self.calls += 1
+            if self.calls <= len(errors):
+                raise errors[self.calls - 1]
+            return super().detect_intent(request=request)
+
+    return Flaky()
+
+
+def _make_exc(name):
+    return type(name, (Exception,), {})("boom")
+
+
+def test_transient_error_is_retried():
+    from oye.test.dialogflow_cx import DialogflowCXAgent
+
+    sleeps: list[float] = []
+    client = _flaky_client([_make_exc("ServiceUnavailable"), _make_exc("DeadlineExceeded")])
+    agent = DialogflowCXAgent(env=FULL_ENV, client=client, sleep=sleeps.append)
+    assert agent.reply("hola", "s1").intent == "saludo"
+    assert client.calls == 3
+    assert len(sleeps) == 2
+
+
+def test_transient_error_exhausts_retries():
+    from oye.test.dialogflow_cx import DialogflowCXAgent, DialogflowCXError
+
+    client = _flaky_client([_make_exc("ResourceExhausted")] * 5)
+    agent = DialogflowCXAgent(env=FULL_ENV, client=client, retries=1, sleep=lambda s: None)
+    with pytest.raises(DialogflowCXError, match="ResourceExhausted"):
+        agent.reply("hola", "s1")
+    assert client.calls == 2
+
+
+def test_zero_retries_fails_first_time():
+    from oye.test.dialogflow_cx import DialogflowCXAgent, DialogflowCXError
+
+    client = _flaky_client([_make_exc("ServiceUnavailable")])
+    agent = DialogflowCXAgent(env=FULL_ENV, client=client, retries=0, sleep=lambda s: None)
+    with pytest.raises(DialogflowCXError):
+        agent.reply("hola", "s1")
+    assert client.calls == 1
+
+
+@pytest.mark.parametrize("name,hint", [("NotFound", "not found"), ("PermissionDenied", "permission denied")])
+def test_permanent_error_fails_immediately(name, hint):
+    from oye.test.dialogflow_cx import DialogflowCXAgent, DialogflowCXError
+
+    sleeps: list[float] = []
+    client = _flaky_client([_make_exc(name)] * 5)
+    agent = DialogflowCXAgent(env=FULL_ENV, client=client, sleep=sleeps.append)
+    with pytest.raises(DialogflowCXError, match=hint):
+        agent.reply("hola", "s1")
+    assert client.calls == 1
+    assert sleeps == []
+
+
+def test_unknown_error_is_wrapped():
+    from oye.test.dialogflow_cx import DialogflowCXAgent, DialogflowCXError
+
+    client = _flaky_client([_make_exc("Weird")])
+    agent = DialogflowCXAgent(env=FULL_ENV, client=client, sleep=lambda s: None)
+    with pytest.raises(DialogflowCXError, match="Weird"):
+        agent.reply("hola", "s1")
+    assert client.calls == 1
