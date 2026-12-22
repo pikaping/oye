@@ -55,13 +55,29 @@ def test_missing_config_lists_variables():
         DialogflowCXAgent(env={})
     msg = str(err.value)
     for name in FULL_ENV:
-        assert name in msg
+        if name != "GOOGLE_APPLICATION_CREDENTIALS":
+            assert name in msg
+    assert "GOOGLE_APPLICATION_CREDENTIALS" not in msg
 
 
-def test_missing_credentials_only():
+def test_missing_credentials_falls_back_to_adc(monkeypatch):
+    created: list = []
+    _install_fake_sdk(monkeypatch, created)
+    _install_fake_auth(monkeypatch, creds="adc-creds")
     env = {k: v for k, v in FULL_ENV.items() if k != "GOOGLE_APPLICATION_CREDENTIALS"}
-    with pytest.raises(DialogflowCXConfigError, match="GOOGLE_APPLICATION_CREDENTIALS"):
+    DialogflowCXAgent(env=env)
+    assert created[0] == {"client_options": {}, "credentials": "adc-creds"}
+
+
+def test_adc_failure_explains_setup(monkeypatch):
+    _install_fake_sdk(monkeypatch, [])
+    _install_fake_auth(monkeypatch, fail=True)
+    env = {k: v for k, v in FULL_ENV.items() if k != "GOOGLE_APPLICATION_CREDENTIALS"}
+    with pytest.raises(DialogflowCXConfigError) as err:
         DialogflowCXAgent(env=env)
+    msg = str(err.value)
+    assert "GOOGLE_APPLICATION_CREDENTIALS" in msg
+    assert "gcloud auth application-default login" in msg
 
 
 def test_sdk_not_installed(monkeypatch):
@@ -164,8 +180,8 @@ def _install_fake_sdk(monkeypatch, created):
     import types
 
     class SessionsClient:
-        def __init__(self, client_options=None):
-            created.append(client_options)
+        def __init__(self, client_options=None, **kwargs):
+            created.append(client_options if not kwargs else {"client_options": client_options, **kwargs})
 
     mod = types.ModuleType("google.cloud.dialogflowcx_v3")
     mod.SessionsClient = SessionsClient
@@ -176,6 +192,29 @@ def _install_fake_sdk(monkeypatch, created):
     monkeypatch.setitem(sys.modules, "google", google)
     monkeypatch.setitem(sys.modules, "google.cloud", cloud)
     monkeypatch.setitem(sys.modules, "google.cloud.dialogflowcx_v3", mod)
+
+
+def _install_fake_auth(monkeypatch, creds=None, fail=False):
+    import sys
+    import types
+
+    class DefaultCredentialsError(Exception):
+        pass
+
+    auth = types.ModuleType("google.auth")
+    exceptions = types.ModuleType("google.auth.exceptions")
+    exceptions.DefaultCredentialsError = DefaultCredentialsError
+
+    def default():
+        if fail:
+            raise DefaultCredentialsError("none")
+        return creds, "proj"
+
+    auth.default = default
+    auth.exceptions = exceptions
+    sys.modules["google"].auth = auth
+    monkeypatch.setitem(sys.modules, "google.auth", auth)
+    monkeypatch.setitem(sys.modules, "google.auth.exceptions", exceptions)
 
 
 def test_builds_sdk_client_global_and_regional(monkeypatch):

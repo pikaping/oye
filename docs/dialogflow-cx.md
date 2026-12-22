@@ -26,10 +26,10 @@ gcloud services enable dialogflow.googleapis.com --project YOUR_PROJECT_ID
 Create a service account with a role that can call the agent (for example
 Dialogflow API Client), then create a JSON key for it and keep it out of git.
 
-For local exploration you can also run
-`gcloud auth application-default login`. Note that `DialogflowCXAgent` currently
-checks that `GOOGLE_APPLICATION_CREDENTIALS` is set, so point it to a service
-account key file.
+For local exploration you can instead run
+`gcloud auth application-default login`. When `GOOGLE_APPLICATION_CREDENTIALS`
+is not set, `DialogflowCXAgent` falls back to Application Default Credentials;
+if none are found it fails with an error explaining both options.
 
 ## 4. Environment variables
 
@@ -38,7 +38,7 @@ account key file.
 | `GOOGLE_CLOUD_PROJECT` | Google Cloud project id. |
 | `DIALOGFLOW_CX_LOCATION` | Agent location, for example `global` or `europe-west1`. |
 | `DIALOGFLOW_CX_AGENT_ID` | Dialogflow CX agent id. |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Path to the service account key file. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Optional. Path to the service account key file; if unset, Application Default Credentials are used. |
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=my-project

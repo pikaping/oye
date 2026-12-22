@@ -7,7 +7,9 @@ Configuration is read from the environment:
 - ``GOOGLE_CLOUD_PROJECT``: Google Cloud project id.
 - ``DIALOGFLOW_CX_LOCATION``: agent location (for example ``global`` or ``europe-west1``).
 - ``DIALOGFLOW_CX_AGENT_ID``: the Dialogflow CX agent id.
-- ``GOOGLE_APPLICATION_CREDENTIALS``: path to a service account key file.
+- ``GOOGLE_APPLICATION_CREDENTIALS`` (optional): path to a service account key
+  file. If unset, Application Default Credentials are used
+  (``gcloud auth application-default login``).
 """
 
 from __future__ import annotations
@@ -61,14 +63,13 @@ class DialogflowCXAgent:
             )
             if not value
         ]
-        if client is None and not environ.get(ENV_CREDENTIALS):
-            missing.append(ENV_CREDENTIALS)
         if missing:
             raise DialogflowCXConfigError(
                 "Dialogflow CX is not configured. Set these environment variables: "
                 + ", ".join(missing)
-                + f". {ENV_CREDENTIALS} must point to a service account key file."
+                + "."
             )
+        self._environ = environ
 
         self._client = client if client is not None else self._build_client()
 
@@ -83,7 +84,31 @@ class DialogflowCXAgent:
         options: dict[str, str] = {}
         if self.location != "global":
             options["api_endpoint"] = f"{self.location}-dialogflow.googleapis.com"
-        return dialogflowcx_v3.SessionsClient(client_options=options)
+        kwargs: dict[str, Any] = {"client_options": options}
+        if not self._environ.get(ENV_CREDENTIALS):
+            kwargs["credentials"] = self._application_default_credentials()
+        return dialogflowcx_v3.SessionsClient(**kwargs)
+
+    @staticmethod
+    def _application_default_credentials() -> Any:
+        try:
+            import google.auth
+            from google.auth.exceptions import DefaultCredentialsError
+        except ImportError as exc:
+            raise DialogflowCXConfigError(
+                "The Google auth library is not installed. "
+                'Install it with: pip install "oye[dialogflow]"'
+            ) from exc
+        try:
+            credentials, _ = google.auth.default()
+        except DefaultCredentialsError as exc:
+            raise DialogflowCXConfigError(
+                "No Google credentials found. Either set "
+                f"{ENV_CREDENTIALS} to a service account key file, or run "
+                "`gcloud auth application-default login` to use "
+                "Application Default Credentials."
+            ) from exc
+        return credentials
 
     def reply(self, text: str, session_id: str) -> AgentReply:
         """Send `text` to Dialogflow CX and map the answer to an `AgentReply`."""
