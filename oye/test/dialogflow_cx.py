@@ -7,6 +7,8 @@ Configuration is read from the environment:
 - ``GOOGLE_CLOUD_PROJECT``: Google Cloud project id.
 - ``DIALOGFLOW_CX_LOCATION``: agent location (for example ``global`` or ``europe-west1``).
 - ``DIALOGFLOW_CX_AGENT_ID``: the Dialogflow CX agent id.
+- ``DIALOGFLOW_CX_ENVIRONMENT`` (optional): environment id; without it the
+  default (draft) environment is used.
 - ``GOOGLE_APPLICATION_CREDENTIALS`` (optional): path to a service account key
   file. If unset, Application Default Credentials are used
   (``gcloud auth application-default login``).
@@ -24,6 +26,7 @@ from oye.test.agent import AgentReply
 ENV_PROJECT = "GOOGLE_CLOUD_PROJECT"
 ENV_LOCATION = "DIALOGFLOW_CX_LOCATION"
 ENV_AGENT_ID = "DIALOGFLOW_CX_AGENT_ID"
+ENV_ENVIRONMENT = "DIALOGFLOW_CX_ENVIRONMENT"
 ENV_CREDENTIALS = "GOOGLE_APPLICATION_CREDENTIALS"
 
 _FALLBACK_MATCH_TYPES = {"NO_MATCH", "NO_INPUT"}
@@ -63,6 +66,7 @@ class DialogflowCXAgent:
         retries: int = 2,
         sleep: Callable[[float], None] = time.sleep,
         backoff: float = 1.0,
+        environment: str | None = None,
     ) -> None:
         self.retries = max(0, retries)
         self._sleep = sleep
@@ -72,6 +76,7 @@ class DialogflowCXAgent:
         self.location = location or environ.get(ENV_LOCATION, "")
         self.agent_id = agent_id or environ.get(ENV_AGENT_ID, "")
         self.language_code = language_code
+        self.environment = environment or environ.get(ENV_ENVIRONMENT, "")
 
         missing = [
             name
@@ -134,6 +139,11 @@ class DialogflowCXAgent:
         session = self._client.session_path(
             self.project, self.location, self.agent_id, session_id
         )
+        if self.environment:
+            # Insert the environment: .../agents/<a>/environments/<env>/sessions/<id>
+            prefix, sep, tail = session.rpartition("/sessions/")
+            if sep:
+                session = f"{prefix}/environments/{self.environment}/sessions/{tail}"
         request = {
             "session": session,
             "query_input": {

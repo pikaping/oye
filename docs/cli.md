@@ -46,7 +46,7 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE]
+oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--language CODE] [--environment ENV]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
@@ -61,6 +61,8 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--outpu
   `RATE`, `oye run` exits with code 1; a value equal to `RATE` counts as
   success. A `RATE` that is not a number in the 0..1 range is an invalid
   argument and exits with code 2.
+- `--language CODE`: language code sent to Dialogflow CX (default `es`).
+- `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with `--agent fake`.
 
 A directory without `*.jsonl` files produces a warning; if no file is left to
 run at all, `oye run` prints an error and exits with code 1.

@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from oye.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -188,7 +190,7 @@ def test_dialogflow_api_error_prints_error_without_traceback(tmp_path, monkeypat
     from oye.test import dialogflow_cx
 
     class Failing:
-        def __init__(self) -> None:
+        def __init__(self, **kwargs) -> None:
             pass
 
         def reply(self, text, session_id):
@@ -200,3 +202,37 @@ def test_dialogflow_api_error_prints_error_without_traceback(tmp_path, monkeypat
     err = capsys.readouterr().err
     assert "error: Dialogflow CX permission denied" in err
     assert "Traceback" not in err
+
+
+def test_fake_agent_rejects_language_and_environment(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    assert main(["run", "--agent", "fake", str(f), "--language", "en"]) == 1
+    assert "only apply to --agent dialogflow" in capsys.readouterr().err
+    assert main(["run", "--agent", "fake", str(f), "--environment", "prod"]) == 1
+
+
+def test_dialogflow_passes_language_and_environment(tmp_path, monkeypatch):
+    from oye.test import dialogflow_cx
+    from oye.test.fake import FakeAgent
+
+    seen = {}
+
+    class Spy(FakeAgent):
+        def __init__(self, **kwargs) -> None:
+            super().__init__()
+            seen.update(kwargs)
+
+    monkeypatch.setattr(dialogflow_cx, "DialogflowCXAgent", Spy)
+    f = _write(tmp_path / "a.jsonl", 1)
+    main(["run", "--agent", "dialogflow", str(f), "--language", "en", "--environment", "prod"])
+    assert seen == {"language_code": "en", "environment": "prod"}
+    seen.clear()
+    main(["run", "--agent", "dialogflow", str(f)])
+    assert seen == {"language_code": "es", "environment": None}
+
+
+def test_help_documents_language_and_environment(capsys):
+    with pytest.raises(SystemExit):
+        main(["run", "--help"])
+    out = capsys.readouterr().out
+    assert "--language" in out and "--environment" in out

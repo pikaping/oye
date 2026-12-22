@@ -47,6 +47,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--fail-under", type=_rate, default=None, metavar="RATE",
         help="exit 1 if overall intent accuracy is below RATE (0.0 to 1.0)",
     )
+    run.add_argument(
+        "--language", default=None, metavar="CODE",
+        help="language code sent to the agent (default: es); only with --agent dialogflow",
+    )
+    run.add_argument(
+        "--environment", default=None, metavar="ENV",
+        help="Dialogflow CX environment id (default: $DIALOGFLOW_CX_ENVIRONMENT or the "
+        "draft environment); only with --agent dialogflow",
+    )
     sub.add_parser("anonymize", help="replace PII in a .txt or .jsonl file", add_help=False)
     sub.add_parser("stats", help="print style statistics of corpus files", add_help=False)
     return parser
@@ -73,13 +82,21 @@ def _run(args: argparse.Namespace) -> int:
 
     try:
         if args.agent == "fake":
+            if args.language is not None or args.environment is not None:
+                print(
+                    "error: --language and --environment only apply to --agent dialogflow",
+                    file=sys.stderr,
+                )
+                return 1
             from oye.test.fake import FakeAgent
 
             agent = FakeAgent()
         else:
             from oye.test.dialogflow_cx import DialogflowCXAgent
 
-            agent = DialogflowCXAgent()
+            agent = DialogflowCXAgent(
+                language_code=args.language or "es", environment=args.environment
+            )
         files = _expand(args.paths)
         if not files:
             print("error: no *.jsonl files to run", file=sys.stderr)

@@ -301,3 +301,35 @@ def test_unknown_error_is_wrapped():
     with pytest.raises(DialogflowCXError, match="Weird"):
         agent.reply("hola", "s1")
     assert client.calls == 1
+
+
+def _session_and_lang(agent, client):
+    agent.reply("hola", "s1")
+    req = client.requests[-1]
+    return req["session"], req["query_input"]["language_code"]
+
+
+def test_no_environment_keeps_default_session_path():
+    agent, client = _agent(_result("INTENT"))
+    session, lang = _session_and_lang(agent, client)
+    assert session == "projects/p/locations/global/agents/a/sessions/s1"
+    assert lang == "es"
+
+
+def test_environment_arg_builds_environment_session_path():
+    client = FakeClient(_result("INTENT"))
+    agent = DialogflowCXAgent(
+        env=FULL_ENV, client=client, environment="prod", language_code="en"
+    )
+    session, lang = _session_and_lang(agent, client)
+    assert session == "projects/p/locations/global/agents/a/environments/prod/sessions/s1"
+    assert lang == "en"
+
+
+def test_environment_read_from_env_var():
+    client = FakeClient(_result("INTENT"))
+    agent = DialogflowCXAgent(
+        env={**FULL_ENV, "DIALOGFLOW_CX_ENVIRONMENT": "staging"}, client=client
+    )
+    session, _ = _session_and_lang(agent, client)
+    assert "/agents/a/environments/staging/sessions/s1" in session
