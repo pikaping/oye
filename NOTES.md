@@ -11,6 +11,7 @@
 - Mover `ci/ISSUE_TEMPLATE/` a `.github/ISSUE_TEMPLATE/`.
 - Mover `ci/corpus-validate.yml` a `.github/workflows/`.
 - Probar `notebooks/oye_corpus_dialogflow_cx.ipynb` contra un agente Dialogflow CX real (ver `docs/dialogflow-cx.md`) y, si se quiere, publicarlo en Colab. Las sesiones diarias no llaman a servicios reales.
+- Prueba manual del conector Dialogflow CX contra un agente real (no ejecutada por las sesiones diarias): `pip install "oye[dialogflow]"`; `gcloud auth application-default login` (o `GOOGLE_APPLICATION_CREDENTIALS`); `export GOOGLE_CLOUD_PROJECT=... DIALOGFLOW_CX_LOCATION=... DIALOGFLOW_CX_AGENT_ID=...` (opcional `DIALOGFLOW_CX_ENVIRONMENT`); `oye run --agent dialogflow --language es --environment <ENV> corpus/data/ --output report.md`. Comprobar que el informe sale sin `DialogflowCXError`, y probar un id de agente falso (debe dar `NotFound`). Ver `docs/dialogflow-cx.md`.
 - Ejecutar `python -m oye.generate --generator gemini` con una clave real (ver `docs/gemini-variants.md`) y revisar a mano la salida antes de añadirla a `corpus/data/`.
 - Crear y subir la etiqueta `corpus-v0.3`: `git tag -a corpus-v0.3 -m "Oye Corpus v0.3" && git push origin corpus-v0.3` (pasos de empaquetado y checksum en `docs/corpus-release.md`).
 - Publicar el corpus v0.3 en Hugging Face solo cuando se apruebe ese hito (Publicación en Hugging Face, requiere aprobación); hasta entonces no se sube nada.

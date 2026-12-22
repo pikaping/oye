@@ -1,30 +1,49 @@
-"""The Dialogflow CX doc must exist, list the env vars and avoid invented costs."""
+"""Checks that docs/dialogflow-cx.md documents the connector's configuration."""
 
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
-DOC = ROOT / "docs" / "dialogflow-cx.md"
+DOC = (ROOT / "docs" / "dialogflow-cx.md").read_text(encoding="utf-8")
 
 
-def test_doc_exists_and_mentions_env_vars() -> None:
-    text = DOC.read_text(encoding="utf-8")
-    for name in (
+@pytest.mark.parametrize(
+    "term",
+    [
         "GOOGLE_CLOUD_PROJECT",
         "DIALOGFLOW_CX_LOCATION",
         "DIALOGFLOW_CX_AGENT_ID",
+        "DIALOGFLOW_CX_ENVIRONMENT",
         "GOOGLE_APPLICATION_CREDENTIALS",
-    ):
-        assert name in text
-    assert "https://cloud.google.com/dialogflow/pricing" in text
+        "--language",
+        "--environment",
+        "Application Default Credentials",
+        "## Errors and retries",
+        "DialogflowCXError",
+        "ServiceUnavailable",
+        "DeadlineExceeded",
+        "ResourceExhausted",
+        "NotFound",
+        "PermissionDenied",
+        "retries",
+        "backoff",
+    ],
+)
+def test_doc_mentions(term: str) -> None:
+    assert term in DOC
 
 
 def test_doc_has_no_cost_figures() -> None:
-    text = DOC.read_text(encoding="utf-8")
-    assert not re.search(r"[$€]|\bUSD\b", text)
+    assert not re.search(r"[$€]|\bUSD\b", DOC)
 
 
 def test_corpus_readme_links_notebook_and_doc() -> None:
     text = (ROOT / "corpus" / "README.md").read_text(encoding="utf-8")
     assert "oye_corpus_dialogflow_cx.ipynb" in text
     assert "docs/dialogflow-cx.md" in text
+
+
+def test_doc_links_official_pricing_page() -> None:
+    assert "https://cloud.google.com/dialogflow/pricing" in DOC

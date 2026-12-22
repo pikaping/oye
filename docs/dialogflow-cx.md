@@ -38,6 +38,7 @@ if none are found it fails with an error explaining both options.
 | `GOOGLE_CLOUD_PROJECT` | Google Cloud project id. |
 | `DIALOGFLOW_CX_LOCATION` | Agent location, for example `global` or `europe-west1`. |
 | `DIALOGFLOW_CX_AGENT_ID` | Dialogflow CX agent id. |
+| `DIALOGFLOW_CX_ENVIRONMENT` | Optional. Environment id; without it the draft environment is used. Overridden by `--environment`. |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Optional. Path to the service account key file; if unset, Application Default Credentials are used. |
 
 ```bash
@@ -60,6 +61,41 @@ pip install "oye[dialogflow]"
 ## 6. Use the CLI or the notebook
 
 From the command line, run `oye run --agent dialogflow` (see [cli.md](cli.md)).
+
+Two flags apply only to `--agent dialogflow`:
+
+- `--language CODE`: language code sent to the agent (default: `es`).
+- `--environment ENV`: Dialogflow CX environment id. Defaults to
+  the `DIALOGFLOW_CX_ENVIRONMENT` variable, or the draft environment if that is unset.
+
+```bash
+oye run --agent dialogflow --language es --environment my-env-id
+```
+
+## Errors and retries
+
+Every failed API call is reported as a `DialogflowCXError`
+(`oye.test.dialogflow_cx`). Missing configuration or a missing SDK raises
+`DialogflowCXConfigError` instead, before any request is sent.
+
+Transient errors are retried: `ServiceUnavailable`, `DeadlineExceeded` and
+`ResourceExhausted`. `DialogflowCXAgent` takes two parameters for this:
+
+- `retries` (default `2`): how many times to retry after the first attempt.
+- `backoff` (default `1.0`): seconds to wait; the wait grows linearly, so the
+  first retry waits `backoff`, the second `2 * backoff`, and so on.
+
+When the retries run out, a `DialogflowCXError` reports the error name and the
+number of attempts.
+
+Permanent errors are not retried and raise `DialogflowCXError` right away with
+a hint:
+
+- `NotFound`: the agent or session was not found; check the project, location
+  and agent id.
+- `PermissionDenied`: check the credentials and IAM roles.
+
+Any other error is also wrapped in `DialogflowCXError`, without retries.
 
 For the notebook:
 
