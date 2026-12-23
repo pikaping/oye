@@ -46,7 +46,7 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye test`
 
 ```bash
-oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save]
+oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
 ```
 
 Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
@@ -56,6 +56,13 @@ meaning, report and exit codes. It also saves the per-phrase results.
 - `--results-dir DIR`: directory for the results file (default `oye-results/`).
   Each run writes `DIR/<timestamp>-<agent>.jsonl` and prints its path to stderr.
 - `--no-save`: do not write a results file.
+- `--compare PREVIOUS.jsonl`: read a results file from an earlier run (read-only,
+  no network) and, after the report, print the change in intent accuracy and
+  fallback rate, plus the ids that went from correct to incorrect and the ones
+  that went from incorrect to correct. Only phrases present in both runs count
+  as flips. With `--format json` and no `--output` the comparison goes to stderr
+  so stdout stays valid JSON. If the file is unreadable or invalid, `oye test`
+  prints an error and exits with code 2 before running anything.
 
 `oye run` is an alias that behaves the same but never saves results.
 

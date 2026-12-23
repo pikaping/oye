@@ -89,6 +89,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--results-dir", default="oye-results", metavar="DIR",
         help="directory for the results JSONL file (default: oye-results/)",
     )
+    test.add_argument(
+        "--compare", default=None, metavar="PREVIOUS.jsonl",
+        help="compare this run with a previous results file",
+    )
     test.add_argument("--no-save", action="store_true", help="do not write a results file")
     sub.add_parser("anonymize", help="replace PII in a .txt or .jsonl file", add_help=False)
     sub.add_parser("stats", help="print style statistics of corpus files", add_help=False)
@@ -114,6 +118,16 @@ def _run(args: argparse.Namespace) -> int:
     from oye.test.report import render_json, render_markdown, summarize
     from oye.test.runner import load_phrases, run_corpus, select_phrases
 
+    previous = None
+    compare_path = getattr(args, "compare", None)
+    if compare_path is not None:
+        from oye.test.compare import load_previous
+
+        try:
+            previous = load_previous(compare_path)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     try:
         if args.agent == "fake":
             if args.language is not None or args.environment is not None:
@@ -145,6 +159,16 @@ def _run(args: argparse.Namespace) -> int:
             Path(args.output).write_text(report, encoding="utf-8")
         else:
             sys.stdout.write(report)
+        if previous is not None:
+            from oye.test.compare import compare_runs, render_comparison
+            from oye.test.results import result_to_dict
+
+            current = [result_to_dict(r) for r in run_result.results]
+            text = render_comparison(compare_runs(previous, current))
+            if args.format == "json" and not args.output:
+                sys.stderr.write("\n" + text)
+            else:
+                sys.stdout.write("\n" + text)
         if not getattr(args, "no_save", True):
             from oye.test.results import write_results
 
