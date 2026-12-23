@@ -66,6 +66,26 @@ meaning, report and exit codes. It also saves the per-phrase results.
 
 `oye run` is an alias that behaves the same but never saves results.
 
+### Results files
+
+Results go to `oye-results/` (or `--results-dir`), which is created if missing
+and is ignored by git. The file name is `<UTC timestamp>-<agent>.jsonl`, for
+example `20261223T101500Z-fake.jsonl`. The timestamp has one-second resolution,
+so two runs of the same agent within the same second write the same file.
+
+The file is JSONL. The first line is a header; each following line is one
+phrase, in run order:
+
+```jsonl
+{"oye_version": "0.1.0", "agent": "fake", "timestamp": "2026-12-23T10:15:00+00:00", "phrases": 2}
+{"id": "oye-0001", "text": "ey q tal, me pasas el saldo", "expected_intent": "check_balance", "actual_intent": "check_balance", "fallback": false, "correct": true, "region": "es-ES", "features": ["typo", "colloquial"]}
+```
+
+Header keys: `oye_version`, `agent`, `timestamp` (UTC, ISO 8601) and `phrases`
+(number of phrase lines). Phrase keys: `id`, `text`, `expected_intent`,
+`actual_intent`, `fallback`, `correct`, `region` and `features`. Use a saved
+file with `--compare`.
+
 ## `oye run`
 
 ```bash
