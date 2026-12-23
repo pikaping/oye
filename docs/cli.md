@@ -46,11 +46,11 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye test`
 
 ```bash
-oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save]
+oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save]
 ```
 
 Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
-`--output`, `--fail-under`, `--language` and `--environment`, with the same
+`--output`, `--fail-under`, `--limit`, `--seed`, `--language` and `--environment`, with the same
 meaning, report and exit codes. It also saves the per-phrase results.
 
 - `--results-dir DIR`: directory for the results file (default `oye-results/`).
@@ -62,7 +62,7 @@ meaning, report and exit codes. It also saves the per-phrase results.
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--language CODE] [--environment ENV]
+oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
@@ -77,6 +77,11 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--outpu
   `RATE`, `oye run` exits with code 1; a value equal to `RATE` counts as
   success. A `RATE` that is not a number in the 0..1 range is an invalid
   argument and exits with code 2.
+- `--limit N`: run only `N` phrases (the first `N` in corpus order). A value
+  below 1 or not an integer is an invalid argument and exits with code 2.
+- `--seed S`: with `--limit`, run a random sample of `N` phrases instead of the
+  first `N`. The same seed and corpus always give the same sample. Without
+  `--limit` it has no effect.
 - `--language CODE`: language code sent to Dialogflow CX (default `es`).
 - `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with `--agent fake`.
 

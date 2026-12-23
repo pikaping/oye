@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import random
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -44,6 +45,25 @@ def load_phrases(*paths: str | Path) -> list[Entry]:
     for path in paths:
         entries.extend(load_corpus(path))
     return entries
+
+
+def select_phrases(
+    entries: Sequence[Entry], limit: int | None = None, seed: int | None = None
+) -> list[Entry]:
+    """Pick the entries to run.
+
+    Without `limit` all entries are returned. With `limit` only N are: the first N,
+    or, when `seed` is given, a deterministic random sample of N (kept in input
+    order). `seed` alone has no effect. Raises ValueError if `limit` is below 1.
+    """
+    if limit is not None and limit < 1:
+        raise ValueError(f"limit must be at least 1, got {limit}")
+    if limit is None or limit >= len(entries):
+        return list(entries)
+    if seed is None:
+        return list(entries[:limit])
+    indexes = sorted(random.Random(seed).sample(range(len(entries)), limit))
+    return [entries[i] for i in indexes]
 
 
 def run_corpus(agent: Agent, phrases: Iterable[Entry]) -> RunResult:

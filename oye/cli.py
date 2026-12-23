@@ -25,6 +25,17 @@ def _rate(value: str) -> float:
     return rate
 
 
+def _limit(value: str) -> int:
+    """Parse an integer >= 1 for argparse."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid limit: {value!r}") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"limit must be at least 1, got {value}")
+    return number
+
+
 def _add_run_options(parser_: argparse.ArgumentParser) -> None:
     """Add the options shared by `oye run` and `oye test`."""
     parser_.add_argument("--agent", choices=["fake", "dialogflow"], required=True)
@@ -34,6 +45,14 @@ def _add_run_options(parser_: argparse.ArgumentParser) -> None:
     parser_.add_argument(
         "--fail-under", type=_rate, default=None, metavar="RATE",
         help="exit 1 if overall intent accuracy is below RATE (0.0 to 1.0)",
+    )
+    parser_.add_argument(
+        "--limit", type=_limit, default=None, metavar="N",
+        help="run only N phrases: the first N, or a random sample with --seed",
+    )
+    parser_.add_argument(
+        "--seed", type=int, default=None, metavar="S",
+        help="with --limit, pick a deterministic random sample of N phrases",
     )
     parser_.add_argument(
         "--language", default=None, metavar="CODE",
@@ -93,7 +112,7 @@ def _expand(paths: list[str]) -> list[Path]:
 
 def _run(args: argparse.Namespace) -> int:
     from oye.test.report import render_json, render_markdown, summarize
-    from oye.test.runner import load_phrases, run_corpus
+    from oye.test.runner import load_phrases, run_corpus, select_phrases
 
     try:
         if args.agent == "fake":
@@ -117,7 +136,7 @@ def _run(args: argparse.Namespace) -> int:
             print("error: no *.jsonl files to run", file=sys.stderr)
             return 1
         phrases = load_phrases(*files)
-        run_result = run_corpus(agent, phrases)
+        run_result = run_corpus(agent, select_phrases(phrases, args.limit, args.seed))
         summary = summarize(run_result)
         report = render_json(summary) if args.format == "json" else render_markdown(summary)
         if not report.endswith("\n"):

@@ -64,3 +64,26 @@ def test_fake_agent_exact_match_only() -> None:
     agent = FakeAgent({"ola k tal": hit})
     assert agent.reply("ola k tal", "s").fallback is False
     assert agent.reply("Ola k tal", "s").fallback is True
+
+
+def test_select_phrases_limit_and_seed() -> None:
+    from oye.test.runner import select_phrases
+
+    phrases = load_phrases(*DATA)
+    assert select_phrases(phrases) == phrases
+    assert select_phrases(phrases, 5) == phrases[:5]
+    assert select_phrases(phrases, len(phrases) + 10) == phrases
+    a = select_phrases(phrases, 5, seed=1)
+    assert a == select_phrases(phrases, 5, seed=1)
+    assert len(a) == 5 and a != phrases[:5]
+    assert a != select_phrases(phrases, 5, seed=2)
+    assert [phrases.index(e) for e in a] == sorted(phrases.index(e) for e in a)
+
+
+def test_select_phrases_invalid_limit() -> None:
+    import pytest
+
+    from oye.test.runner import select_phrases
+
+    with pytest.raises(ValueError):
+        select_phrases([], 0)

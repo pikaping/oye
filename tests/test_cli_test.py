@@ -81,3 +81,25 @@ def test_error_exit_code_saves_nothing(tmp_path, capsys):
     assert code == 1
     assert capsys.readouterr().err.startswith("error:")
     assert not out.exists()
+
+
+def test_limit_and_seed_are_deterministic(tmp_path, capsys):
+    f = tmp_path / "c.jsonl"
+    src = sorted((Path(__file__).resolve().parent.parent / "corpus" / "data").glob("*.jsonl"))[0]
+    f.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    outs = []
+    for _ in range(2):
+        assert main(["run", "--agent", "fake", str(f), "--format", "json",
+                     "--limit", "3", "--seed", "7"]) == 0
+        outs.append(capsys.readouterr().out)
+    assert outs[0] == outs[1]
+    assert '"total": 3' in outs[0]
+
+
+def test_invalid_limit_exits_2(capsys):
+    import pytest
+
+    for bad in ("0", "-1", "x"):
+        with pytest.raises(SystemExit) as exc:
+            main(["test", "--agent", "fake", "--limit", bad])
+        assert exc.value.code == 2
