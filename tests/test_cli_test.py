@@ -1,0 +1,83 @@
+"""Tests for the `oye test` subcommand."""
+
+import json
+import re
+from pathlib import Path
+
+from oye.cli import main
+from oye.test.results import read_results
+
+
+def _write(path: Path, n: int) -> Path:
+    entry = {
+        "text": "ey q pasta me queda xfa",
+        "intent": "check_balance",
+        "region": "es-ES",
+        "features": ["slang", "typo"],
+        "synthetic": True,
+    }
+    path.write_text(
+        "".join(json.dumps({**entry, "id": f"oye-{9000 + i}"}) + "\n" for i in range(n)),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_creates_results_file(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 3)
+    out = tmp_path / "res"
+    assert main(["test", "--agent", "fake", str(f), "--results-dir", str(out)]) == 0
+    files = list(out.glob("*.jsonl"))
+    assert len(files) == 1
+    assert re.fullmatch(r"\d{8}T\d{6}Z-fake\.jsonl", files[0].name)
+    header, rows = read_results(files[0])
+    assert header["agent"] == "fake" and len(rows) == 3
+    captured = capsys.readouterr()
+    assert str(files[0]) in captured.err
+    assert captured.out.strip()
+
+
+def test_default_results_dir(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    f = _write(tmp_path / "a.jsonl", 1)
+    assert main(["test", "--agent", "fake", str(f)]) == 0
+    assert len(list((tmp_path / "oye-results").glob("*-fake.jsonl"))) == 1
+
+
+def test_no_save(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    out = tmp_path / "res"
+    assert main(["test", "--agent", "fake", str(f), "--results-dir", str(out), "--no-save"]) == 0
+    assert not out.exists()
+    assert "results saved" not in capsys.readouterr().err
+
+
+def test_run_alias_does_not_save(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    f = _write(tmp_path / "a.jsonl", 1)
+    assert main(["run", "--agent", "fake", str(f)]) == 0
+    assert not (tmp_path / "oye-results").exists()
+
+
+def test_fail_under_still_saves(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 2)
+    out = tmp_path / "res"
+    code = main(["test", "--agent", "fake", str(f), "--results-dir", str(out),
+                 "--fail-under", "1.0"])
+    assert code == 1
+    assert len(list(out.glob("*.jsonl"))) == 1
+    assert "below --fail-under 100.0%" in capsys.readouterr().err
+
+
+def test_fail_under_zero_passes(tmp_path):
+    f = _write(tmp_path / "a.jsonl", 2)
+    assert main(["test", "--agent", "fake", str(f), "--no-save", "--fail-under", "0.0"]) == 0
+
+
+def test_error_exit_code_saves_nothing(tmp_path, capsys):
+    out = tmp_path / "res"
+    code = main(["test", "--agent", "fake", str(tmp_path / "missing.jsonl"),
+                 "--results-dir", str(out)])
+    assert code == 1
+    assert capsys.readouterr().err.startswith("error:")
+    assert not out.exists()

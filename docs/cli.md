@@ -43,6 +43,22 @@ Example:
 oye validate corpus/data --strict --ignore region-concentration
 ```
 
+## `oye test`
+
+```bash
+oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save]
+```
+
+Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
+`--output`, `--fail-under`, `--language` and `--environment`, with the same
+meaning, report and exit codes. It also saves the per-phrase results.
+
+- `--results-dir DIR`: directory for the results file (default `oye-results/`).
+  Each run writes `DIR/<timestamp>-<agent>.jsonl` and prints its path to stderr.
+- `--no-save`: do not write a results file.
+
+`oye run` is an alias that behaves the same but never saves results.
+
 ## `oye run`
 
 ```bash

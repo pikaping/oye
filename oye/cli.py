@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from corpus import validate as corpus_validate
@@ -24,6 +25,27 @@ def _rate(value: str) -> float:
     return rate
 
 
+def _add_run_options(parser_: argparse.ArgumentParser) -> None:
+    """Add the options shared by `oye run` and `oye test`."""
+    parser_.add_argument("--agent", choices=["fake", "dialogflow"], required=True)
+    parser_.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
+    parser_.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    parser_.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
+    parser_.add_argument(
+        "--fail-under", type=_rate, default=None, metavar="RATE",
+        help="exit 1 if overall intent accuracy is below RATE (0.0 to 1.0)",
+    )
+    parser_.add_argument(
+        "--language", default=None, metavar="CODE",
+        help="language code sent to the agent (default: es); only with --agent dialogflow",
+    )
+    parser_.add_argument(
+        "--environment", default=None, metavar="ENV",
+        help="Dialogflow CX environment id (default: $DIALOGFLOW_CX_ENVIRONMENT or the "
+        "draft environment); only with --agent dialogflow",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level argument parser with its subcommands."""
     parser = argparse.ArgumentParser(
@@ -38,24 +60,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--ignore", action="append", default=[], metavar="CODE",
         help="skip issues with this code (repeatable)",
     )
-    run = sub.add_parser("run", help="run corpus phrases through an agent and report")
-    run.add_argument("--agent", choices=["fake", "dialogflow"], required=True)
-    run.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
-    run.add_argument("--format", choices=["markdown", "json"], default="markdown")
-    run.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
-    run.add_argument(
-        "--fail-under", type=_rate, default=None, metavar="RATE",
-        help="exit 1 if overall intent accuracy is below RATE (0.0 to 1.0)",
+    run = sub.add_parser("run", help="alias of `oye test`: run corpus phrases through an agent")
+    _add_run_options(run)
+    test = sub.add_parser(
+        "test", help="run corpus phrases through an agent, report and save results"
     )
-    run.add_argument(
-        "--language", default=None, metavar="CODE",
-        help="language code sent to the agent (default: es); only with --agent dialogflow",
+    _add_run_options(test)
+    test.add_argument(
+        "--results-dir", default="oye-results", metavar="DIR",
+        help="directory for the results JSONL file (default: oye-results/)",
     )
-    run.add_argument(
-        "--environment", default=None, metavar="ENV",
-        help="Dialogflow CX environment id (default: $DIALOGFLOW_CX_ENVIRONMENT or the "
-        "draft environment); only with --agent dialogflow",
-    )
+    test.add_argument("--no-save", action="store_true", help="do not write a results file")
     sub.add_parser("anonymize", help="replace PII in a .txt or .jsonl file", add_help=False)
     sub.add_parser("stats", help="print style statistics of corpus files", add_help=False)
     return parser
@@ -102,7 +117,8 @@ def _run(args: argparse.Namespace) -> int:
             print("error: no *.jsonl files to run", file=sys.stderr)
             return 1
         phrases = load_phrases(*files)
-        summary = summarize(run_corpus(agent, phrases))
+        run_result = run_corpus(agent, phrases)
+        summary = summarize(run_result)
         report = render_json(summary) if args.format == "json" else render_markdown(summary)
         if not report.endswith("\n"):
             report += "\n"
@@ -110,6 +126,15 @@ def _run(args: argparse.Namespace) -> int:
             Path(args.output).write_text(report, encoding="utf-8")
         else:
             sys.stdout.write(report)
+        if not getattr(args, "no_save", True):
+            from oye.test.results import write_results
+
+            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+            out_dir = Path(args.results_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            results_path = out_dir / f"{stamp}-{args.agent}.jsonl"
+            write_results(run_result, results_path, {"agent": args.agent})
+            print(f"results saved to {results_path}", file=sys.stderr)
     except (CorpusError, OSError, ValueError, ImportError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -147,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         for code in args.ignore:
             forwarded += ["--ignore", code]
         return corpus_validate.main(forwarded)
-    if args.command == "run":
+    if args.command in ("run", "test"):
         return _run(args)
     parser.print_help()
     return 2
