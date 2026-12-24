@@ -46,7 +46,7 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye test`
 
 ```bash
-oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
+oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
 ```
 
 Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
@@ -61,7 +61,8 @@ meaning, report and exit codes. It also saves the per-phrase results.
   fallback rate, plus the ids that went from correct to incorrect and the ones
   that went from incorrect to correct. Only phrases present in both runs count
   as flips. With `--format json` and no `--output` the comparison goes to stderr
-  so stdout stays valid JSON. If the file is unreadable or invalid, `oye test`
+  so stdout stays valid JSON. With `--format html` the comparison is part of
+  the report itself and is not written separately to stdout or stderr. If the file is unreadable or invalid, `oye test`
   prints an error and exits with code 2 before running anything.
 
 `oye run` is an alias that behaves the same but never saves results.
@@ -89,14 +90,15 @@ file with `--compare`.
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV]
+oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
   `dialogflow` calls a real Dialogflow CX agent.
 - `PATH`: JSONL files or directories (only `*.jsonl` files in a directory are
   used). Default: `corpus/data/`.
-- `--format`: `markdown` (default) or `json`.
+- `--format`: `markdown` (default), `json` or `html`. The HTML report is a
+  single self-contained file; see the [HTML report](html-report.md).
 - `--output FILE`: write the report to `FILE` instead of stdout.
 - `--fail-under RATE`: quality gate for CI. `RATE` is a fraction between 0 and 1
   and is compared with the overall intent accuracy. The report is always

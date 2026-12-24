@@ -26,7 +26,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-03-01 · Paquete `oye`: consolidar empaquetado y cobertura (el CLI `validate`/`run`/`anonymize` ya existe): `py.typed`, versión única, subcomando `oye stats` (reutiliza `corpus.stats`), documentar todos los subcomandos en `docs/cli.md` y tests de extremo a extremo del punto de entrada (propuesto: el hito original se solapaba con el CLI ya hecho)
 - [x] 2027-03-08 · Conector Dialogflow CX
 - [x] 2027-03-15 · `oye test` ejecuta el corpus y guarda resultados
-- [ ] 2027-03-22 · Informe de resultados en HTML
+- [x] 2027-03-22 · Informe de resultados en HTML
 - [ ] 2027-03-29 · Conversaciones multiturno simuladas con Gemini
 - [ ] 2027-04-05 · Tests de integración
 - [ ] 2027-04-12 · Web de documentación + quickstart de 5 minutos

@@ -1,6 +1,7 @@
 # Notes
 
 ## Ideas
+- Extract the duplicated percentage-point `delta` helper shared by `render_comparison` and `html_report._delta` into `oye/test/compare.py`.
 
 - El conector Dialogflow CX de `oye/test/` se reutilizará en el hito "Conector Dialogflow CX" (2027-03-08); conviene no duplicarlo.
 - El entorno de la sesión no trae `pyyaml` y `pytest` falla en la recolección de `tests/test_ci_corpus_workflow.py`; instalar `pip install -e .[dev]` al preparar el entorno.

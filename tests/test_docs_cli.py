@@ -79,3 +79,10 @@ def test_every_parser_flag_is_documented() -> None:
 def test_dialogflow_doc_links_cli_doc() -> None:
     text = (ROOT / "docs" / "dialogflow-cx.md").read_text(encoding="utf-8")
     assert "cli.md" in text
+
+
+def test_doc_mentions_html_format() -> None:
+    text = DOC.read_text(encoding="utf-8")
+    assert "{markdown,json,html}" in text
+    assert "html-report.md" in text
+    assert (ROOT / "docs" / "html-report.md").exists()
