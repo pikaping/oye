@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from html import escape
+
 from corpus.loader import REGIONS
+from oye.test.compare import Comparison, render_comparison
 from oye.test.html_report import render_html
 from oye.test.report import Stats, Summary
 
@@ -98,3 +101,40 @@ def test_failure_text_keeps_accents_and_typos() -> None:
     text = "q onda wey, ke tal el dia d hoy? ñandú"
     html = render_html(_summary(), failures=[_fail("x", text)])
     assert text in html
+
+
+def _cmp(regressions: list[str], fixes: list[str]) -> Comparison:
+    return Comparison(0.5, 0.75, 0.25, 0.125, regressions, fixes, 8)
+
+
+def test_comparison_omitted_by_default() -> None:
+    assert "Comparison with previous run" not in render_html(_summary())
+
+
+def test_comparison_section_with_lists() -> None:
+    html = render_html(_summary(), comparison=_cmp(["a1", "a2"], ["b1"]))
+    assert "<h2>Comparison with previous run</h2>" in html
+    assert "50.0% -&gt; 75.0% (+25.0 pp)" in html
+    assert "25.0% -&gt; 12.5% (-12.5 pp)" in html
+    assert "Correct -&gt; incorrect (2): a1, a2" in html
+    assert "Incorrect -&gt; correct (1): b1" in html
+
+
+def test_comparison_empty_lists_show_none() -> None:
+    html = render_html(_summary(), comparison=_cmp([], []))
+    assert "Correct -&gt; incorrect (0): none" in html
+    assert "Incorrect -&gt; correct (0): none" in html
+
+
+def test_comparison_numbers_match_render_comparison() -> None:
+    cmp = _cmp(["x"], [])
+    html = render_html(_summary(), comparison=cmp)
+    for line in render_comparison(cmp).splitlines():
+        if line.startswith("- "):
+            assert escape(line[2:]) in html
+
+
+def test_comparison_ids_are_escaped() -> None:
+    html = render_html(_summary(), comparison=_cmp(["<b>"], []))
+    assert "&lt;b&gt;" in html
+    assert "<b>" not in html

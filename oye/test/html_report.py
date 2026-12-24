@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
+from oye.test.compare import Comparison
 from oye.test.report import Stats, Summary
 
 _CSS = (
@@ -62,11 +63,37 @@ def _failures_section(failures: list[dict]) -> str:
     return "\n".join(out)
 
 
+def _delta(prev: float, cur: float) -> str:
+    return f"{prev * 100:.1f}% -> {cur * 100:.1f}% ({(cur - prev) * 100:+.1f} pp)"
+
+
+def _comparison_section(cmp: Comparison) -> str:
+    def ids(items: list[str]) -> str:
+        return escape(", ".join(items) or "none")
+
+    return "\n".join(
+        [
+            "<h2>Comparison with previous run</h2>",
+            "<ul>",
+            "<li>Intent accuracy: "
+            f"{escape(_delta(cmp.previous_accuracy, cmp.current_accuracy))}</li>",
+            "<li>Fallback rate: "
+            f"{escape(_delta(cmp.previous_fallback_rate, cmp.current_fallback_rate))}</li>",
+            f"<li>Phrases in both runs: {cmp.common}</li>",
+            f"<li>Correct -&gt; incorrect ({len(cmp.regressions)}): "
+            f"{ids(cmp.regressions)}</li>",
+            f"<li>Incorrect -&gt; correct ({len(cmp.fixes)}): {ids(cmp.fixes)}</li>",
+            "</ul>",
+        ]
+    )
+
+
 def render_html(
     summary: Summary,
     *,
     title: str = "Oye Test results",
     failures: list[dict] | None = None,
+    comparison: Comparison | None = None,
 ) -> str:
     """Render a `Summary` as a standalone HTML page (inline CSS, no JS).
 
@@ -74,7 +101,10 @@ def render_html(
     same columns as the Markdown report. If `failures` is given (records from
     `result_to_dict` with `correct` false), a "Failed phrases" section lists
     them sorted by id, or "No failures" if empty. Phrase text is escaped but
-    never corrected. The output is deterministic.
+    never corrected. If `comparison` is given, a "Comparison with previous run"
+    section shows accuracy and fallback deltas (formatted like
+    `render_comparison`) and the regression and fix lists ("none" if empty).
+    The output is deterministic.
     """
     o = summary.overall
     t = escape(title)
@@ -97,6 +127,8 @@ def render_html(
         _table("Intent", summary.by_intent),
         _table("Typo", {"with typo": summary.typo, "without typo": summary.no_typo}),
     ]
+    if comparison is not None:
+        parts.append(_comparison_section(comparison))
     if failures is not None:
         parts.append(_failures_section(failures))
     parts += ["</body>", "</html>", ""]
