@@ -40,7 +40,7 @@ def _add_run_options(parser_: argparse.ArgumentParser) -> None:
     """Add the options shared by `oye run` and `oye test`."""
     parser_.add_argument("--agent", choices=["fake", "dialogflow"], required=True)
     parser_.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
-    parser_.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    parser_.add_argument("--format", choices=["markdown", "json", "html"], default="markdown")
     parser_.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
     parser_.add_argument(
         "--fail-under", type=_rate, default=None, metavar="RATE",
@@ -152,19 +152,33 @@ def _run(args: argparse.Namespace) -> int:
         phrases = load_phrases(*files)
         run_result = run_corpus(agent, select_phrases(phrases, args.limit, args.seed))
         summary = summarize(run_result)
-        report = render_json(summary) if args.format == "json" else render_markdown(summary)
+        from oye.test.results import result_to_dict
+
+        current = [result_to_dict(r) for r in run_result.results]
+        comparison = None
+        if previous is not None:
+            from oye.test.compare import compare_runs
+
+            comparison = compare_runs(previous, current)
+        if args.format == "html":
+            from oye.test.html_report import render_html
+
+            failures = [r for r in current if r.get("correct") is False]
+            report = render_html(summary, failures=failures, comparison=comparison)
+        elif args.format == "json":
+            report = render_json(summary)
+        else:
+            report = render_markdown(summary)
         if not report.endswith("\n"):
             report += "\n"
         if args.output:
             Path(args.output).write_text(report, encoding="utf-8")
         else:
             sys.stdout.write(report)
-        if previous is not None:
-            from oye.test.compare import compare_runs, render_comparison
-            from oye.test.results import result_to_dict
+        if comparison is not None and args.format != "html":
+            from oye.test.compare import render_comparison
 
-            current = [result_to_dict(r) for r in run_result.results]
-            text = render_comparison(compare_runs(previous, current))
+            text = render_comparison(comparison)
             if args.format == "json" and not args.output:
                 sys.stderr.write("\n" + text)
             else:

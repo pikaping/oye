@@ -103,3 +103,39 @@ def test_invalid_limit_exits_2(capsys):
         with pytest.raises(SystemExit) as exc:
             main(["test", "--agent", "fake", "--limit", bad])
         assert exc.value.code == 2
+
+
+def test_test_format_html_stdout_and_output(tmp_path, capsys):
+    f = tmp_path / "a.jsonl"
+    f.write_text(json.dumps(_html_entry()) + "\n", encoding="utf-8")
+    args = ["test", "--agent", "fake", str(f), "--no-save", "--format", "html"]
+    assert main(args) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("<!doctype html>")
+    dest = tmp_path / "r.html"
+    assert main([*args, "--output", str(dest)]) == 0
+    assert capsys.readouterr().out == ""
+    assert dest.read_text(encoding="utf-8") == out
+
+
+def test_test_format_html_compare(tmp_path, capsys):
+    f = tmp_path / "a.jsonl"
+    f.write_text(json.dumps(_html_entry()) + "\n", encoding="utf-8")
+    prev = tmp_path / "p.jsonl"
+    prev.write_text(
+        json.dumps({"agent": "fake"}) + "\n"
+        + json.dumps({"id": "oye-9000", "correct": True, "fallback": False}) + "\n",
+        encoding="utf-8",
+    )
+    assert main(["test", "--agent", "fake", str(f), "--no-save", "--format", "html",
+                 "--compare", str(prev)]) == 0
+    out = capsys.readouterr().out
+    assert "Comparison with previous run" in out
+    assert out.count("<!doctype html>") == 1
+
+
+def _html_entry() -> dict:
+    return {
+        "id": "oye-9000", "text": "ey q pasta me queda xfa", "intent": "check_balance",
+        "region": "es-ES", "features": ["slang", "typo"], "synthetic": True,
+    }

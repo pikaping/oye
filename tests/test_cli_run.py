@@ -236,3 +236,11 @@ def test_help_documents_language_and_environment(capsys):
         main(["run", "--help"])
     out = capsys.readouterr().out
     assert "--language" in out and "--environment" in out
+
+
+def test_run_format_html(tmp_path, capsys):
+    f = tmp_path / "a.jsonl"
+    f.write_text(json.dumps(_entry(1)) + "\n", encoding="utf-8")
+    assert main(["run", "--agent", "fake", str(f), "--format", "html"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("<!doctype html>") and "</html>" in out
