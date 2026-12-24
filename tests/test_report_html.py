@@ -57,3 +57,44 @@ def test_region_with_zeros_listed() -> None:
 
 def test_deterministic() -> None:
     assert render_html(_summary()) == render_html(_summary())
+
+
+def _fail(i: str, text: str, region: str | None = "mx") -> dict:
+    return {
+        "id": i,
+        "text": text,
+        "expected_intent": "greet",
+        "actual_intent": "other",
+        "fallback": False,
+        "correct": False,
+        "region": region,
+        "features": [],
+    }
+
+
+def test_failures_section_sorted_with_fields() -> None:
+    html = render_html(_summary(), failures=[_fail("b2", "segundo"), _fail("a1", "primero")])
+    assert "Failed phrases" in html
+    assert "No failures" not in html
+    assert html.index("a1") < html.index("b2")
+    assert "<td>greet</td><td>other</td><td>mx</td>" in html
+
+
+def test_no_failures_message() -> None:
+    assert "No failures" in render_html(_summary(), failures=[])
+
+
+def test_failures_omitted_by_default() -> None:
+    assert "Failed phrases" not in render_html(_summary())
+
+
+def test_failure_text_is_escaped() -> None:
+    html = render_html(_summary(), failures=[_fail("x", "<b>a & b</b>")])
+    assert "<b>a & b</b>" not in html
+    assert "&lt;b&gt;a &amp; b&lt;/b&gt;" in html
+
+
+def test_failure_text_keeps_accents_and_typos() -> None:
+    text = "q onda wey, ke tal el dia d hoy? ñandú"
+    html = render_html(_summary(), failures=[_fail("x", text)])
+    assert text in html

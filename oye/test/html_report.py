@@ -37,12 +37,44 @@ def _table(title: str, rows: dict[str, Stats]) -> str:
     return "\n".join(out)
 
 
-def render_html(summary: Summary, *, title: str = "Oye Test results") -> str:
+def _cell(value: object) -> str:
+    return "" if value is None else escape(str(value))
+
+
+def _failures_section(failures: list[dict]) -> str:
+    out = ["<h2>Failed phrases</h2>"]
+    if not failures:
+        out.append("<p>No failures</p>")
+        return "\n".join(out)
+    out += [
+        "<table>",
+        "<tr><th>Id</th><th>Text</th><th>Expected intent</th>"
+        "<th>Detected intent</th><th>Region</th></tr>",
+    ]
+    for f in sorted(failures, key=lambda r: str(r.get("id", ""))):
+        out.append(
+            f"<tr><td>{_cell(f.get('id'))}</td><td>{_cell(f.get('text'))}</td>"
+            f"<td>{_cell(f.get('expected_intent'))}</td>"
+            f"<td>{_cell(f.get('actual_intent'))}</td>"
+            f"<td>{_cell(f.get('region'))}</td></tr>"
+        )
+    out.append("</table>")
+    return "\n".join(out)
+
+
+def render_html(
+    summary: Summary,
+    *,
+    title: str = "Oye Test results",
+    failures: list[dict] | None = None,
+) -> str:
     """Render a `Summary` as a standalone HTML page (inline CSS, no JS).
 
     Contains the overall totals plus Region, Intent and Typo tables with the
-    same columns as the Markdown report. All text is HTML-escaped and the
-    output is deterministic.
+    same columns as the Markdown report. If `failures` is given (records from
+    `result_to_dict` with `correct` false), a "Failed phrases" section lists
+    them sorted by id, or "No failures" if empty. Phrase text is escaped but
+    never corrected. The output is deterministic.
     """
     o = summary.overall
     t = escape(title)
@@ -64,8 +96,8 @@ def render_html(summary: Summary, *, title: str = "Oye Test results") -> str:
         _table("Region", summary.by_region),
         _table("Intent", summary.by_intent),
         _table("Typo", {"with typo": summary.typo, "without typo": summary.no_typo}),
-        "</body>",
-        "</html>",
-        "",
     ]
+    if failures is not None:
+        parts.append(_failures_section(failures))
+    parts += ["</body>", "</html>", ""]
     return "\n".join(parts)
