@@ -119,7 +119,7 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--
 - `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with `--agent fake`.
 - `--simulate`: run multi-turn simulated conversations seeded from the corpus entries and print a text summary (conversations, turns, fallback turns, `fallback_end_rate`).  `oye test` also saves the conversations as JSONL in the results directory (see `oye test`).
 - `--simulator {fake,gemini}`: user simulator for `--simulate` (default: `fake`, offline). `gemini` needs `GEMINI_API_KEY` and `oye[gemini]`.
-- `--max-turns N`: maximum exchanges per simulated conversation (default: 6).
+- `--max-turns N`: maximum exchanges per simulated conversation (default: 6).  See [multiturn.md](multiturn.md).
 
 A directory without `*.jsonl` files produces a warning; if no file is left to
 run at all, `oye run` prints an error and exits with code 1.

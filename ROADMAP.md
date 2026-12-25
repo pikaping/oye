@@ -27,7 +27,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-03-08 · Conector Dialogflow CX
 - [x] 2027-03-15 · `oye test` ejecuta el corpus y guarda resultados
 - [x] 2027-03-22 · Informe de resultados en HTML
-- [ ] 2027-03-29 · Conversaciones multiturno simuladas con Gemini
+- [x] 2027-03-29 · Conversaciones multiturno simuladas con Gemini
 - [ ] 2027-04-05 · Tests de integración
 - [ ] 2027-04-12 · Web de documentación + quickstart de 5 minutos
 - [ ] 2027-04-19 · Mejoras a partir de issues abiertos

@@ -9,4 +9,5 @@ Index of the project documentation.
 - [Corpus release](corpus-release.md): manual packaging steps, files to include and checksum verification for a corpus release.
 - [Dialogflow CX](dialogflow-cx.md): running the corpus against a Dialogflow CX agent.
 - [Gemini variant generator](gemini-variants.md): generating synthetic colloquial variants from existing entries.
+- [Simulated multi-turn conversations](multiturn.md): `oye test --simulate` with the fake or Gemini user simulator.
 - [Corpus schema](../corpus/SCHEMA.md): the JSONL schema of Oye Corpus entries.
