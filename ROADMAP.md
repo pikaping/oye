@@ -28,6 +28,8 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-03-15 · `oye test` ejecuta el corpus y guarda resultados
 - [x] 2027-03-22 · Informe de resultados en HTML
 - [x] 2027-03-29 · Conversaciones multiturno simuladas con Gemini
+- [ ] 2027-04-05 · Robustez de `oye test` tras el multiturno: avisar (o soportar) cuando `--simulate` ignora `--format`, `--fail-under` y `--compare`, y cuando `--simulator` se usa sin `--simulate`; evitar que dos ejecuciones en el mismo segundo sobrescriban el fichero de resultados (propuesto: dos deudas anotadas en NOTES.md Ideas que afectan al uso del CLI como puerta de calidad en CI)
+- [ ] 2027-04-05 · Limpieza menor de Oye Test: extraer el helper `delta` duplicado entre `render_comparison` y `html_report._delta` a `oye/test/compare.py`, y documentar `python -m corpus.stats` en `docs/cli.md` (propuesto: deuda anotada en NOTES.md Ideas)
 - [ ] 2027-04-05 · Tests de integración
 - [ ] 2027-04-12 · Web de documentación + quickstart de 5 minutos
 - [ ] 2027-04-19 · Mejoras a partir de issues abiertos
