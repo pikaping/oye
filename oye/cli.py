@@ -63,6 +63,29 @@ def _add_run_options(parser_: argparse.ArgumentParser) -> None:
         help="Dialogflow CX environment id (default: $DIALOGFLOW_CX_ENVIRONMENT or the "
         "draft environment); only with --agent dialogflow",
     )
+    parser_.add_argument(
+        "--simulate", action="store_true",
+        help="run multi-turn simulated conversations instead of single phrases",
+    )
+    parser_.add_argument(
+        "--simulator", choices=["fake", "gemini"], default="fake",
+        help="user simulator used with --simulate (default: fake; gemini needs GEMINI_API_KEY)",
+    )
+    parser_.add_argument(
+        "--max-turns", type=_max_turns, default=6, metavar="N",
+        help="with --simulate, maximum exchanges per conversation (default: 6)",
+    )
+
+
+def _max_turns(value: str) -> int:
+    """Parse an integer >= 1 for argparse."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid max turns: {value!r}") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"max turns must be at least 1, got {value}")
+    return number
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -114,6 +137,46 @@ def _expand(paths: list[str]) -> list[Path]:
     return files
 
 
+def _simulate(args: argparse.Namespace, agent: object, entries: list) -> int:
+    """Run simulated conversations, print a text summary and optionally save them."""
+    from oye.test.conversations import run_conversations, write_conversation_results
+    from oye.test.simulate import ScriptedUserSimulator, UserSimulator
+
+    if args.simulator == "gemini":
+        from oye.test.gemini_user import GeminiUserSimulator
+
+        shared = GeminiUserSimulator()  # raises GeminiConfigError without credentials
+
+        def factory() -> UserSimulator:
+            return shared
+    else:
+
+        def factory() -> UserSimulator:
+            return ScriptedUserSimulator([])
+
+    result = run_conversations(agent, factory, entries, max_turns=args.max_turns)  # type: ignore[arg-type]
+    info = result.summary()
+    lines = [
+        f"conversations: {info['conversations']}",
+        f"turns: {info['turns']}",
+        f"fallback turns: {info['fallback_turns']}",
+        f"fallback_end_rate: {info['fallback_end_rate'] * 100:.1f}%",
+    ]
+    text = "\n".join(lines) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    if not getattr(args, "no_save", True):
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        out_dir = Path(args.results_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / f"{stamp}-{args.agent}-conversations.jsonl"
+        write_conversation_results(result, path, {"agent": args.agent})
+        print(f"results saved to {path}", file=sys.stderr)
+    return 0
+
+
 def _run(args: argparse.Namespace) -> int:
     from oye.test.report import render_json, render_markdown, summarize
     from oye.test.runner import load_phrases, run_corpus, select_phrases
@@ -150,6 +213,8 @@ def _run(args: argparse.Namespace) -> int:
             print("error: no *.jsonl files to run", file=sys.stderr)
             return 1
         phrases = load_phrases(*files)
+        if args.simulate:
+            return _simulate(args, agent, select_phrases(phrases, args.limit, args.seed))
         run_result = run_corpus(agent, select_phrases(phrases, args.limit, args.seed))
         summary = summarize(run_result)
         from oye.test.results import result_to_dict

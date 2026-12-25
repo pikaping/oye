@@ -46,7 +46,7 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye test`
 
 ```bash
-oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
+oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--simulate] [--simulator {fake,gemini}] [--max-turns N] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
 ```
 
 Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
@@ -64,6 +64,10 @@ meaning, report and exit codes. It also saves the per-phrase results.
   so stdout stays valid JSON. With `--format html` the comparison is part of
   the report itself and is not written separately to stdout or stderr. If the file is unreadable or invalid, `oye test`
   prints an error and exits with code 2 before running anything.
+
+- `--simulate`, `--simulator {fake,gemini}` and `--max-turns N`: run simulated
+  multi-turn conversations (see `oye run`). The conversations are saved to
+  `DIR/<timestamp>-<agent>-conversations.jsonl` unless `--no-save` is given.
 
 `oye run` is an alias that behaves the same but never saves results.
 
@@ -90,7 +94,7 @@ file with `--compare`.
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV]
+oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--simulate] [--simulator {fake,gemini}] [--max-turns N]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
@@ -113,6 +117,9 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--
   `--limit` it has no effect.
 - `--language CODE`: language code sent to Dialogflow CX (default `es`).
 - `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with `--agent fake`.
+- `--simulate`: run multi-turn simulated conversations seeded from the corpus entries and print a text summary (conversations, turns, fallback turns, `fallback_end_rate`).  `oye test` also saves the conversations as JSONL in the results directory (see `oye test`).
+- `--simulator {fake,gemini}`: user simulator for `--simulate` (default: `fake`, offline). `gemini` needs `GEMINI_API_KEY` and `oye[gemini]`.
+- `--max-turns N`: maximum exchanges per simulated conversation (default: 6).
 
 A directory without `*.jsonl` files produces a warning; if no file is left to
 run at all, `oye run` prints an error and exits with code 1.

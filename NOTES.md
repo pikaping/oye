@@ -7,6 +7,7 @@
 - El entorno de la sesión no trae `pyyaml` y `pytest` falla en la recolección de `tests/test_ci_corpus_workflow.py`; instalar `pip install -e .[dev]` al preparar el entorno.
 - Documentar `python -m corpus.stats` en `docs/cli.md`.
 - Dos ejecuciones del mismo agente en el mismo segundo sobrescriben el mismo fichero de resultados.
+- `oye test --simulate` silently ignores `--format`, `--fail-under` and `--compare`, and `--simulator` without `--simulate`; warn or support them.
 
 ## Pendiente del autor
 
