@@ -27,6 +27,23 @@ def result_to_dict(result: PhraseResult) -> dict[str, Any]:
     }
 
 
+def unique_results_path(
+    directory: str | Path, stamp: str, agent: str, suffix: str = ""
+) -> Path:
+    """Return a results path that does not exist yet.
+
+    The base name is `<stamp>-<agent><suffix>.jsonl`. If it exists, `-2`, `-3`...
+    is appended to the name (before `.jsonl`) until a free one is found.
+    """
+    base = Path(directory)
+    path = base / f"{stamp}-{agent}{suffix}.jsonl"
+    n = 2
+    while path.exists():
+        path = base / f"{stamp}-{agent}{suffix}-{n}.jsonl"
+        n += 1
+    return path
+
+
 def write_results(
     run_result: RunResult, path: str | Path, meta: Mapping[str, Any]
 ) -> None:

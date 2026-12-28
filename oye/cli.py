@@ -172,7 +172,9 @@ def _simulate(args: argparse.Namespace, agent: object, entries: list) -> int:
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         out_dir = Path(args.results_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        path = out_dir / f"{stamp}-{args.agent}-conversations.jsonl"
+        from oye.test.results import unique_results_path
+
+        path = unique_results_path(out_dir, stamp, args.agent, "-conversations")
         write_conversation_results(result, path, {"agent": args.agent})
         print(f"results saved to {path}", file=sys.stderr)
     return 0
@@ -261,12 +263,12 @@ def _run(args: argparse.Namespace) -> int:
             else:
                 sys.stdout.write("\n" + text)
         if not getattr(args, "no_save", True):
-            from oye.test.results import write_results
+            from oye.test.results import unique_results_path, write_results
 
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
             out_dir = Path(args.results_dir)
             out_dir.mkdir(parents=True, exist_ok=True)
-            results_path = out_dir / f"{stamp}-{args.agent}.jsonl"
+            results_path = unique_results_path(out_dir, stamp, args.agent)
             write_results(run_result, results_path, {"agent": args.agent})
             print(f"results saved to {results_path}", file=sys.stderr)
     except (CorpusError, OSError, ValueError, ImportError, RuntimeError) as exc:

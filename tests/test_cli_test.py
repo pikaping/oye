@@ -139,3 +139,33 @@ def _html_entry() -> dict:
         "id": "oye-9000", "text": "ey q pasta me queda xfa", "intent": "check_balance",
         "region": "es-ES", "features": ["slang", "typo"], "synthetic": True,
     }
+
+
+def _freeze_clock(monkeypatch):
+    from datetime import UTC, datetime
+
+    class _Fixed(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
+
+    monkeypatch.setattr("oye.cli.datetime", _Fixed)
+
+
+def test_same_second_runs_do_not_overwrite(tmp_path, monkeypatch):
+    _freeze_clock(monkeypatch)
+    f = _write(tmp_path / "a.jsonl", 1)
+    out = tmp_path / "res"
+    for _ in range(2):
+        assert main(["test", "--agent", "fake", str(f), "--results-dir", str(out)]) == 0
+    assert len(list(out.glob("*.jsonl"))) == 2
+
+
+def test_same_second_simulate_runs_do_not_overwrite(tmp_path, monkeypatch):
+    _freeze_clock(monkeypatch)
+    f = _write(tmp_path / "a.jsonl", 1)
+    out = tmp_path / "res"
+    for _ in range(2):
+        assert main(["test", "--agent", "fake", "--simulate", str(f),
+                     "--results-dir", str(out)]) == 0
+    assert len(list(out.glob("*.jsonl"))) == 2

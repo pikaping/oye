@@ -75,3 +75,18 @@ def test_read_invalid_json(tmp_path: Path) -> None:
     path.write_text('{"a": 1}\nnot json\n', encoding="utf-8")
     with pytest.raises(ValueError, match=":2:"):
         read_results(path)
+
+
+def test_unique_results_path_avoids_existing(tmp_path):
+    from oye.test.results import unique_results_path
+
+    first = unique_results_path(tmp_path, "20260101T000000Z", "fake")
+    assert first.name == "20260101T000000Z-fake.jsonl"
+    first.write_text("x", encoding="utf-8")
+    second = unique_results_path(tmp_path, "20260101T000000Z", "fake")
+    assert second != first and second.name == "20260101T000000Z-fake-2.jsonl"
+    second.write_text("x", encoding="utf-8")
+    assert unique_results_path(tmp_path, "20260101T000000Z", "fake").name.endswith("-3.jsonl")
+    assert unique_results_path(tmp_path, "20260101T000000Z", "fake", "-conversations").name == (
+        "20260101T000000Z-fake-conversations.jsonl"
+    )
