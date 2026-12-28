@@ -68,7 +68,7 @@ def _add_run_options(parser_: argparse.ArgumentParser) -> None:
         help="run multi-turn simulated conversations instead of single phrases",
     )
     parser_.add_argument(
-        "--simulator", choices=["fake", "gemini"], default="fake",
+        "--simulator", choices=["fake", "gemini"], default=None,
         help="user simulator used with --simulate (default: fake; gemini needs GEMINI_API_KEY)",
     )
     parser_.add_argument(
@@ -142,7 +142,8 @@ def _simulate(args: argparse.Namespace, agent: object, entries: list) -> int:
     from oye.test.conversations import run_conversations, write_conversation_results
     from oye.test.simulate import ScriptedUserSimulator, UserSimulator
 
-    if args.simulator == "gemini":
+    simulator = args.simulator or "fake"
+    if simulator == "gemini":
         from oye.test.gemini_user import GeminiUserSimulator
 
         shared = GeminiUserSimulator()  # raises GeminiConfigError without credentials
@@ -183,7 +184,7 @@ def _run(args: argparse.Namespace) -> int:
 
     previous = None
     compare_path = getattr(args, "compare", None)
-    if compare_path is not None:
+    if compare_path is not None and not args.simulate:
         from oye.test.compare import load_previous
 
         try:
@@ -213,7 +214,18 @@ def _run(args: argparse.Namespace) -> int:
             print("error: no *.jsonl files to run", file=sys.stderr)
             return 1
         phrases = load_phrases(*files)
+        if not args.simulate and args.simulator is not None:
+            print("warning: --simulator has no effect without --simulate", file=sys.stderr)
         if args.simulate:
+            ignored = []
+            if args.format != "markdown":
+                ignored.append("--format")
+            if args.fail_under is not None:
+                ignored.append("--fail-under")
+            if getattr(args, "compare", None) is not None:
+                ignored.append("--compare")
+            for flag in ignored:
+                print(f"warning: {flag} is ignored with --simulate", file=sys.stderr)
             return _simulate(args, agent, select_phrases(phrases, args.limit, args.seed))
         run_result = run_corpus(agent, select_phrases(phrases, args.limit, args.seed))
         summary = summarize(run_result)

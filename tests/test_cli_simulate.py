@@ -74,3 +74,40 @@ def test_max_turns_must_be_positive(tmp_path):
     f = _write(tmp_path / "a.jsonl", 1)
     with pytest.raises(SystemExit):
         main(["run", "--agent", "fake", "--simulate", "--max-turns", "0", str(f)])
+
+
+def test_simulate_warns_ignored_flags(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    prev = tmp_path / "prev.jsonl"
+    prev.write_text("", encoding="utf-8")
+    code = main(
+        ["test", "--agent", "fake", "--simulate", "--no-save", "--format", "json",
+         "--fail-under", "0.5", "--compare", str(prev), str(f)]
+    )
+    err = capsys.readouterr().err
+    assert code == 0
+    assert "warning: --format is ignored with --simulate" in err
+    assert "warning: --fail-under is ignored with --simulate" in err
+    assert "warning: --compare is ignored with --simulate" in err
+
+
+def test_simulate_markdown_format_no_warning(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    code = main(["run", "--agent", "fake", "--simulate", "--format", "markdown", str(f)])
+    assert code == 0
+    assert "warning" not in capsys.readouterr().err
+
+
+def test_simulator_without_simulate_warns(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    code = main(["run", "--agent", "fake", "--simulator", "fake", str(f)])
+    assert code == 0
+    assert "warning: --simulator has no effect without --simulate" in capsys.readouterr().err
+
+
+def test_normal_use_no_warnings(tmp_path, capsys):
+    f = _write(tmp_path / "a.jsonl", 1)
+    assert main(["run", "--agent", "fake", str(f)]) == 0
+    assert "warning" not in capsys.readouterr().err
+    assert main(["run", "--agent", "fake", "--simulate", str(f)]) == 0
+    assert "warning" not in capsys.readouterr().err
