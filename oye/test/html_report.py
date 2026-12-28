@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
-from oye.test.compare import Comparison
+from oye.test.compare import Comparison, format_delta
 from oye.test.report import Stats, Summary
 
 _CSS = (
@@ -63,10 +63,6 @@ def _failures_section(failures: list[dict]) -> str:
     return "\n".join(out)
 
 
-def _delta(prev: float, cur: float) -> str:
-    return f"{prev * 100:.1f}% -> {cur * 100:.1f}% ({(cur - prev) * 100:+.1f} pp)"
-
-
 def _comparison_section(cmp: Comparison) -> str:
     def ids(items: list[str]) -> str:
         return escape(", ".join(items) or "none")
@@ -76,9 +72,9 @@ def _comparison_section(cmp: Comparison) -> str:
             "<h2>Comparison with previous run</h2>",
             "<ul>",
             "<li>Intent accuracy: "
-            f"{escape(_delta(cmp.previous_accuracy, cmp.current_accuracy))}</li>",
+            f"{escape(format_delta(cmp.previous_accuracy, cmp.current_accuracy))}</li>",
             "<li>Fallback rate: "
-            f"{escape(_delta(cmp.previous_fallback_rate, cmp.current_fallback_rate))}</li>",
+            f"{escape(format_delta(cmp.previous_fallback_rate, cmp.current_fallback_rate))}</li>",
             f"<li>Phrases in both runs: {cmp.common}</li>",
             f"<li>Correct -&gt; incorrect ({len(cmp.regressions)}): "
             f"{ids(cmp.regressions)}</li>",

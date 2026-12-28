@@ -67,11 +67,14 @@ def compare_runs(
     return Comparison(prev_acc, cur_acc, prev_fb, cur_fb, regressions, fixes, common)
 
 
+def format_delta(prev: float, cur: float) -> str:
+    """Format a rate change as `P% -> C% (+D pp)`; rates are fractions in 0..1."""
+    return f"{prev * 100:.1f}% -> {cur * 100:.1f}% ({(cur - prev) * 100:+.1f} pp)"
+
+
 def render_comparison(cmp: Comparison) -> str:
     """Render a comparison as plain text."""
-
-    def delta(prev: float, cur: float) -> str:
-        return f"{prev * 100:.1f}% -> {cur * 100:.1f}% ({(cur - prev) * 100:+.1f} pp)"
+    delta = format_delta
 
     lines = [
         "## Comparison with previous run",

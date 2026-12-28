@@ -4,7 +4,13 @@ import json
 from pathlib import Path
 
 from oye.cli import main
-from oye.test.compare import compare_runs, render_comparison
+from oye.test.compare import compare_runs, format_delta, render_comparison
+
+
+def test_format_delta_up_down_equal() -> None:
+    assert format_delta(0.5, 0.75) == "50.0% -> 75.0% (+25.0 pp)"
+    assert format_delta(0.75, 0.5) == "75.0% -> 50.0% (-25.0 pp)"
+    assert format_delta(0.5, 0.5) == "50.0% -> 50.0% (+0.0 pp)"
 
 
 def _corpus(path: Path) -> Path:
