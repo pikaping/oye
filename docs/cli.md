@@ -68,6 +68,10 @@ meaning, report and exit codes. It also saves the per-phrase results.
 - `--simulate`, `--simulator {fake,gemini}` and `--max-turns N`: run simulated
   multi-turn conversations (see `oye run`). The conversations are saved to
   `DIR/<timestamp>-<agent>-conversations.jsonl` unless `--no-save` is given.
+  With `--simulate`, the options `--format`, `--fail-under` and `--compare` are
+  ignored, and `oye test` prints a warning to stderr for each one you pass.
+  Using `--simulator` without `--simulate` has no effect and also prints a
+  warning to stderr.
 
 `oye run` is an alias that behaves the same but never saves results.
 
@@ -76,7 +80,9 @@ meaning, report and exit codes. It also saves the per-phrase results.
 Results go to `oye-results/` (or `--results-dir`), which is created if missing
 and is ignored by git. The file name is `<UTC timestamp>-<agent>.jsonl`, for
 example `20261223T101500Z-fake.jsonl`. The timestamp has one-second resolution,
-so two runs of the same agent within the same second write the same file.
+so if the name already exists, a `-N` suffix is added (`-2`, `-3`, ...) and
+the earlier file is never overwritten, for example
+`20261223T101500Z-fake-2.jsonl`.
 
 The file is JSONL. The first line is a header; each following line is one
 phrase, in run order:

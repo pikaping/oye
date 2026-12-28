@@ -81,6 +81,18 @@ def test_dialogflow_doc_links_cli_doc() -> None:
     assert "cli.md" in text
 
 
+def test_doc_documents_simulate_warnings_and_result_suffix() -> None:
+    text = DOC.read_text(encoding="utf-8")
+    assert "ignored" in text
+    assert "`--format`, `--fail-under` and `--compare`" in text
+    assert "stderr" in text
+    assert "`--simulator` without `--simulate`" in text
+    assert "`-N` suffix" in text
+    multiturn = (ROOT / "docs" / "multiturn.md").read_text(encoding="utf-8")
+    assert "`-N` suffix" in multiturn
+    assert "`--simulator` without `--simulate`" in multiturn
+
+
 def test_doc_mentions_html_format() -> None:
     text = DOC.read_text(encoding="utf-8")
     assert "{markdown,json,html}" in text

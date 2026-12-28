@@ -41,6 +41,10 @@ The summary reports conversations, turns, fallback turns and
 `fallback_end_rate`. `oye test` also saves the conversations as JSONL in the
 results directory unless `--no-save` is given.
 
+Note: with `--simulate`, `--format`, `--fail-under` and `--compare` are ignored
+(a warning goes to stderr), and `--simulator` without `--simulate` does nothing
+(also a warning). Saved files get a `-N` suffix if the name already exists.
+
 ## One simulator per conversation
 
 The runner takes either a simulator instance or a factory. The CLI passes a
