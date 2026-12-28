@@ -93,6 +93,12 @@ def test_doc_documents_simulate_warnings_and_result_suffix() -> None:
     assert "`--simulator` without `--simulate`" in multiturn
 
 
+def test_doc_mentions_corpus_stats_module() -> None:
+    text = DOC.read_text(encoding="utf-8")
+    assert "python -m corpus.stats" in text
+    assert "corpus.stats" in text.split("## `oye stats`")[1].split("\n## ")[0]
+
+
 def test_doc_mentions_html_format() -> None:
     text = DOC.read_text(encoding="utf-8")
     assert "{markdown,json,html}" in text

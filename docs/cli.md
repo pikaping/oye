@@ -202,7 +202,9 @@ oye stats [PATH ...]
 
 Prints the corpus version and style statistics (count, median words,
 lowercase-start and typo percentages) for synthetic and real phrases.
-Output is identical to `python -m corpus.stats`.
+The same report is available without installing the CLI by running
+`python -m corpus.stats [PATH ...]`; `oye stats` reuses that module, so the
+output is identical.
 
 Exit codes: 0 on success, 1 if a path does not exist (an error is printed).
 
