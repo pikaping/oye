@@ -10,4 +10,5 @@ Index of the project documentation.
 - [Dialogflow CX](dialogflow-cx.md): running the corpus against a Dialogflow CX agent.
 - [Gemini variant generator](gemini-variants.md): generating synthetic colloquial variants from existing entries.
 - [Simulated multi-turn conversations](multiturn.md): `oye test --simulate` with the fake or Gemini user simulator.
+- [Testing](testing.md): what each integration suite covers and why `pytest` needs no credentials or network.
 - [Corpus schema](../corpus/SCHEMA.md): the JSONL schema of Oye Corpus entries.
