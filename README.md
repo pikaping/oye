@@ -27,6 +27,10 @@ posts/           Post plan and drafts
 scripts/         Publishing scripts
 ```
 
+## Quickstart
+
+Install with `pip install -e ".[dev]"`, then run `oye validate` and `oye run --agent fake`. See the [quickstart](docs/quickstart.md).
+
 ## Status
 
 Pre-alpha. Things change quickly and nothing is stable yet. See [ROADMAP.md](ROADMAP.md) for what is planned.

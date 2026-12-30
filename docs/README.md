@@ -4,6 +4,7 @@ Index of the project documentation.
 
 - [Anonymization guide](anonymization.md): what counts as personal data and how to remove it from corpus phrases.
 - [Oye command line](cli.md): installing and using the `oye` command to validate and run the corpus.
+- [Quickstart](quickstart.md): install Oye, validate the corpus and run it against the fake agent in under 5 minutes.
 - [HTML report](html-report.md): the self-contained HTML report of `oye test` and `oye run`.
 - [Corpus CI](corpus-ci.md): the GitHub Actions workflow that validates the corpus on pull requests.
 - [Corpus release](corpus-release.md): manual packaging steps, files to include and checksum verification for a corpus release.
