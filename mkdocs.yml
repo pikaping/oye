@@ -1,0 +1,17 @@
+site_name: Oye
+site_description: Test your agents with how people actually talk.
+docs_dir: docs
+theme:
+  name: material
+nav:
+  - Quickstart: quickstart.md
+  - Overview: README.md
+  - Command line: cli.md
+  - HTML report: html-report.md
+  - Multi-turn conversations: multiturn.md
+  - Gemini variants: gemini-variants.md
+  - Dialogflow CX: dialogflow-cx.md
+  - Anonymization: anonymization.md
+  - Corpus CI: corpus-ci.md
+  - Corpus release: corpus-release.md
+  - Testing Oye: testing.md
