@@ -1,6 +1,7 @@
 # Notes
 
 ## Ideas
+- Docs: links from `docs/` to files outside it (`../corpus/SCHEMA.md`, `../NOTES.md`, notebooks) only log at info level in `mkdocs.yml`; replace them with absolute GitHub URLs once the repo URL is in `pyproject.toml` `project.urls`.
 - El conector Dialogflow CX de `oye/test/` se reutilizará en el hito "Conector Dialogflow CX" (2027-03-08); conviene no duplicarlo.
 - El entorno de la sesión no trae `pyyaml` y `pytest` falla en la recolección de `tests/test_ci_corpus_workflow.py`; instalar `pip install -e .[dev]` al preparar el entorno.
 

@@ -15,3 +15,7 @@ nav:
   - Corpus CI: corpus-ci.md
   - Corpus release: corpus-release.md
   - Testing Oye: testing.md
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info

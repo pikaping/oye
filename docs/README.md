@@ -1,6 +1,17 @@
 # Oye documentation
 
-Index of the project documentation.
+**Test your agents with how people actually talk.**
+
+Oye is an open source kit to test conversational agents with real colloquial Spanish: typos, slang, missing accents and regional expressions, not textbook phrases. It ships a JSONL corpus, a command line tester and tools to analyse production conversations.
+
+## Start here
+
+- [Quickstart](quickstart.md): install Oye and run the corpus against the fake agent in under 5 minutes.
+- [Command line](cli.md): every `oye` subcommand.
+- [Testing](testing.md): how the test suites work without credentials or network.
+- [Corpus schema](../corpus/SCHEMA.md): the format of Oye Corpus entries.
+
+## All pages
 
 - [Anonymization guide](anonymization.md): what counts as personal data and how to remove it from corpus phrases.
 - [Oye command line](cli.md): installing and using the `oye` command to validate and run the corpus.
@@ -12,7 +23,6 @@ Index of the project documentation.
 - [Gemini variant generator](gemini-variants.md): generating synthetic colloquial variants from existing entries.
 - [Simulated multi-turn conversations](multiturn.md): `oye test --simulate` with the fake or Gemini user simulator.
 - [Testing](testing.md): what each integration suite covers and why `pytest` needs no credentials or network.
-- [Corpus schema](../corpus/SCHEMA.md): the JSONL schema of Oye Corpus entries.
 
 ## Preview the docs locally
 

@@ -42,3 +42,11 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 ## License
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+## Documentation
+
+- [Quickstart](docs/quickstart.md)
+- [Command line](docs/cli.md)
+- [Testing](docs/testing.md)
+- [Corpus schema](corpus/SCHEMA.md)
+- [All docs](docs/README.md)
