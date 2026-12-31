@@ -26,12 +26,14 @@ def test_index_links_every_doc() -> None:
     index = (DOCS / "README.md").read_text(encoding="utf-8")
     for doc in _doc_files():
         assert f"({doc.name})" in index, f"{doc.name} not linked from docs/README.md"
-    assert "(../corpus/SCHEMA.md)" in index
+    assert "/blob/main/corpus/SCHEMA.md)" in index
 
 
 def test_index_links_resolve() -> None:
     index = (DOCS / "README.md").read_text(encoding="utf-8")
     for target in re.findall(r"\]\(([^)#]+)\)", index):
+        if target.startswith("http"):
+            continue
         assert (DOCS / target).exists(), target
 
 

@@ -9,7 +9,7 @@ Oye is an open source kit to test conversational agents with real colloquial Spa
 - [Quickstart](quickstart.md): install Oye and run the corpus against the fake agent in under 5 minutes.
 - [Command line](cli.md): every `oye` subcommand.
 - [Testing](testing.md): how the test suites work without credentials or network.
-- [Corpus schema](../corpus/SCHEMA.md): the format of Oye Corpus entries.
+- [Corpus schema](https://github.com/pikaping/oye/blob/main/corpus/SCHEMA.md): the format of Oye Corpus entries.
 
 ## All pages
 

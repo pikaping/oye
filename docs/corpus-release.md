@@ -13,7 +13,7 @@ python -m corpus.validate --strict
 python -m corpus.stats
 ```
 
-`python -m corpus.stats` prints the corpus version, which must be `0.3`. The release notes are in [the changelog](../corpus/CHANGELOG.md).
+`python -m corpus.stats` prints the corpus version, which must be `0.3`. The release notes are in [the changelog](https://github.com/pikaping/oye/blob/main/corpus/CHANGELOG.md).
 
 ## 2. Tag the release
 

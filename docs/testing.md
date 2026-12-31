@@ -20,4 +20,4 @@ Real implementations only activate when their credential exists in the environme
 
 ## Manual tests with real services
 
-Tests against real services (Dialogflow CX, Gemini) are manual and never part of `pytest`. See the "Pendiente del autor" section of [NOTES.md](../NOTES.md) for the exact steps, and [Dialogflow CX](dialogflow-cx.md) and [Gemini variants](gemini-variants.md) for configuration.
+Tests against real services (Dialogflow CX, Gemini) are manual and never part of `pytest`. See the "Pendiente del autor" section of [NOTES.md](https://github.com/pikaping/oye/blob/main/NOTES.md) for the exact steps, and [Dialogflow CX](dialogflow-cx.md) and [Gemini variants](gemini-variants.md) for configuration.

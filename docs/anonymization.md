@@ -62,4 +62,4 @@ capitalization exactly as it was: those mistakes are the value of the phrase.
 If a phrase contains personal data, do not import it into the corpus. Note it
 for the author instead of keeping a partially cleaned copy.
 
-See also the [CLI reference](cli.md) and the [corpus README](../corpus/README.md).
+See also the [CLI reference](cli.md) and the [corpus README](https://github.com/pikaping/oye/blob/main/corpus/README.md).

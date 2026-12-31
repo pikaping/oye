@@ -99,7 +99,7 @@ Any other error is also wrapped in `DialogflowCXError`, without retries.
 
 For the notebook:
 
-Open [notebooks/oye_corpus_dialogflow_cx.ipynb](../notebooks/oye_corpus_dialogflow_cx.ipynb)
+Open [notebooks/oye_corpus_dialogflow_cx.ipynb](https://github.com/pikaping/oye/blob/main/notebooks/oye_corpus_dialogflow_cx.ipynb)
 from the root of the repository (so `corpus/data/` is found). It loads the
 corpus, runs every phrase against the agent and prints fallback rate and intent
 accuracy by region, intent and trait.

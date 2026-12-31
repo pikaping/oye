@@ -21,7 +21,7 @@ oye validate
 ```
 
 This checks every file in `corpus/data/` against the
-[corpus schema](../corpus/SCHEMA.md). A clean corpus ends with
+[corpus schema](https://github.com/pikaping/oye/blob/main/corpus/SCHEMA.md). A clean corpus ends with
 `0 error(s), 0 warning(s)` and exit code 0. Add `--strict` to treat warnings
 as errors.
 
