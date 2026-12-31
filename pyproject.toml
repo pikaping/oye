@@ -10,6 +10,11 @@ requires-python = ">=3.12"
 license = { text = "Apache-2.0" }
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/pikaping/oye"
+Repository = "https://github.com/pikaping/oye"
+Issues = "https://github.com/pikaping/oye/issues"
+
 [project.scripts]
 oye = "oye.cli:main"
 
