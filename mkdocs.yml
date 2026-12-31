@@ -17,5 +17,5 @@ nav:
   - Testing Oye: testing.md
 validation:
   links:
-    not_found: info
-    unrecognized_links: info
+    not_found: warn
+    unrecognized_links: warn

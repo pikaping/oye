@@ -37,6 +37,12 @@ def test_every_nav_entry_exists() -> None:
         assert (ROOT / "docs" / entry).is_file(), entry
 
 
+def test_link_validation_is_at_least_warn() -> None:
+    links = CONFIG["validation"]["links"]
+    assert links["not_found"] in {"warn", "error"}
+    assert links["unrecognized_links"] in {"warn", "error"}
+
+
 def test_docs_extra_declared() -> None:
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "mkdocs-material" in text
