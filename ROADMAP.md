@@ -32,7 +32,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-04-05 · Limpieza menor de Oye Test: extraer el helper `delta` duplicado entre `render_comparison` y `html_report._delta` a `oye/test/compare.py`, y documentar `python -m corpus.stats` en `docs/cli.md` (propuesto: deuda anotada en NOTES.md Ideas)
 - [x] 2027-04-05 · Tests de integración
 - [x] 2027-04-12 · Web de documentación + quickstart de 5 minutos
-- [ ] 2027-04-19 · Mejoras a partir de issues abiertos
+- [x] 2027-04-19 · Mejoras a partir de issues abiertos
 - [ ] 2027-04-26 · Conector genérico HTTP / Vertex AI
 - [ ] 2027-05-03 · Plugin de Oye para Genkit (npm)
 - [ ] 2027-05-10 · Acción de GitHub de Oye + evaluador LLM-as-judge

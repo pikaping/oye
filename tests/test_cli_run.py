@@ -238,6 +238,12 @@ def test_help_documents_language_and_environment(capsys):
     assert "--language" in out and "--environment" in out
 
 
+def test_help_mentions_dialogflow(capsys):
+    with pytest.raises(SystemExit):
+        main(["run", "--help"])
+    assert "dialogflow" in capsys.readouterr().out
+
+
 def test_run_format_html(tmp_path, capsys):
     f = tmp_path / "a.jsonl"
     f.write_text(json.dumps(_entry(1)) + "\n", encoding="utf-8")

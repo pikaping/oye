@@ -1,5 +1,12 @@
 """Dialogflow CX implementation of the `Agent` interface.
 
+`DialogflowCXAgent` is a reusable agent connector: it implements the same
+`Agent` interface (``oye.test.agent``) as the offline fake agent, so any code
+that accepts an `Agent` (the runner, the conversation simulator, your own
+scripts) can talk to a real Dialogflow CX agent. From the CLI it is selected
+with ``oye run --agent dialogflow`` (or ``oye test --agent dialogflow``).
+Setup and pricing links: ``docs/dialogflow-cx.md``.
+
 Requires the optional extra: ``pip install "oye[dialogflow]"``.
 
 Configuration is read from the environment:
