@@ -46,11 +46,11 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye test`
 
 ```bash
-oye test --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--simulate] [--simulator {fake,gemini}] [--max-turns N] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
+oye test --agent {fake,dialogflow,http} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--url URL] [--timeout SECONDS] [--simulate] [--simulator {fake,gemini}] [--max-turns N] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
 ```
 
 Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
-`--output`, `--fail-under`, `--limit`, `--seed`, `--language` and `--environment`, with the same
+`--output`, `--fail-under`, `--limit`, `--seed`, `--language`, `--environment`, `--url` and `--timeout`, with the same
 meaning, report and exit codes. It also saves the per-phrase results.
 
 - `--results-dir DIR`: directory for the results file (default `oye-results/`).
@@ -100,7 +100,7 @@ file with `--compare`.
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--simulate] [--simulator {fake,gemini}] [--max-turns N]
+oye run --agent {fake,dialogflow,http} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--url URL] [--timeout SECONDS] [--simulate] [--simulator {fake,gemini}] [--max-turns N]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
@@ -122,7 +122,9 @@ oye run --agent {fake,dialogflow} [PATH ...] [--format {markdown,json,html}] [--
   first `N`. The same seed and corpus always give the same sample. Without
   `--limit` it has no effect.
 - `--language CODE`: language code sent to Dialogflow CX (default `es`).
-- `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with `--agent fake`.
+- `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with any agent other than `dialogflow`.
+- `--url URL`: endpoint of the generic HTTP agent (default: `OYE_HTTP_URL`). Only with `--agent http`.
+- `--timeout SECONDS`: per-request timeout for `--agent http` (default: 30).
 - `--simulate`: run multi-turn simulated conversations seeded from the corpus entries and print a text summary (conversations, turns, fallback turns, `fallback_end_rate`).  `oye test` also saves the conversations as JSONL in the results directory (see `oye test`).
 - `--simulator {fake,gemini}`: user simulator for `--simulate` (default: `fake`, offline). `gemini` needs `GEMINI_API_KEY` and `oye[gemini]`.
 - `--max-turns N`: maximum exchanges per simulated conversation (default: 6).  See [multiturn.md](multiturn.md).

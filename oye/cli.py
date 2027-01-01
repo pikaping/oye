@@ -36,9 +36,28 @@ def _limit(value: str) -> int:
     return number
 
 
+def _timeout(value: str) -> float:
+    """Parse a positive number of seconds for argparse."""
+    try:
+        seconds = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid timeout: {value!r}") from None
+    if seconds <= 0:
+        raise argparse.ArgumentTypeError(f"timeout must be greater than 0, got {value}")
+    return seconds
+
+
 def _add_run_options(parser_: argparse.ArgumentParser) -> None:
     """Add the options shared by `oye run` and `oye test`."""
-    parser_.add_argument("--agent", choices=["fake", "dialogflow"], required=True)
+    parser_.add_argument("--agent", choices=["fake", "dialogflow", "http"], required=True)
+    parser_.add_argument(
+        "--url", default=None, metavar="URL",
+        help="agent endpoint URL (default: $OYE_HTTP_URL); only with --agent http",
+    )
+    parser_.add_argument(
+        "--timeout", type=_timeout, default=None, metavar="SECONDS",
+        help="per-request timeout in seconds (default: 30); only with --agent http",
+    )
     parser_.add_argument("paths", nargs="*", help="JSONL files or directories (default: corpus/data/)")
     parser_.add_argument("--format", choices=["markdown", "json", "html"], default="markdown")
     parser_.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
@@ -195,16 +214,26 @@ def _run(args: argparse.Namespace) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 2
     try:
+        if args.agent != "dialogflow" and (
+            args.language is not None or args.environment is not None
+        ):
+            print(
+                "error: --language and --environment only apply to --agent dialogflow",
+                file=sys.stderr,
+            )
+            return 1
+        if args.agent != "http" and (args.url is not None or args.timeout is not None):
+            print("error: --url and --timeout only apply to --agent http", file=sys.stderr)
+            return 1
         if args.agent == "fake":
-            if args.language is not None or args.environment is not None:
-                print(
-                    "error: --language and --environment only apply to --agent dialogflow",
-                    file=sys.stderr,
-                )
-                return 1
             from oye.test.fake import FakeAgent
 
             agent = FakeAgent()
+        elif args.agent == "http":
+            from oye.test.http_agent import HTTPAgent
+
+            kwargs = {} if args.timeout is None else {"timeout": args.timeout}
+            agent = HTTPAgent(url=args.url, **kwargs)  # falls back to $OYE_HTTP_URL
         else:
             from oye.test.dialogflow_cx import DialogflowCXAgent
 
