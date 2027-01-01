@@ -33,7 +33,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-04-05 · Tests de integración
 - [x] 2027-04-12 · Web de documentación + quickstart de 5 minutos
 - [x] 2027-04-19 · Mejoras a partir de issues abiertos
-- [ ] 2027-04-26 · Conector genérico HTTP / Vertex AI
+- [x] 2027-04-26 · Conector genérico HTTP / Vertex AI
 - [ ] 2027-05-03 · Plugin de Oye para Genkit (npm)
 - [ ] 2027-05-10 · Acción de GitHub de Oye + evaluador LLM-as-judge
 - [ ] 2027-05-17 · Good first issues + CONTRIBUTING en inglés

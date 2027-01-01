@@ -2,6 +2,7 @@
 
 ## Ideas
 - El conector Dialogflow CX de `oye/test/` se reutilizará en el hito "Conector Dialogflow CX" (2027-03-08); conviene no duplicarlo.
+- Extract the retry/backoff and error-mapping logic shared by the Dialogflow CX, HTTP and Vertex AI connectors into one helper.
 
 ## Pendiente del autor
 
@@ -14,3 +15,4 @@
 - Ejecutar `python -m oye.generate --generator gemini` con una clave real (ver `docs/gemini-variants.md`) y revisar a mano la salida antes de añadirla a `corpus/data/`.
 - Crear y subir la etiqueta `corpus-v0.3`: `git tag -a corpus-v0.3 -m "Oye Corpus v0.3" && git push origin corpus-v0.3` (pasos de empaquetado y checksum en `docs/corpus-release.md`).
 - Publicar el corpus v0.3 en Hugging Face solo cuando se apruebe ese hito (Publicación en Hugging Face, requiere aprobación); hasta entonces no se sube nada.
+- Prueba manual de los conectores nuevos (no ejecutada por las sesiones diarias): `oye run --agent http --url <endpoint>` contra un endpoint real (ver `docs/http-agent.md`) y `pip install "oye[vertex]"` + credenciales ADC + `GOOGLE_CLOUD_PROJECT`/`VERTEX_AI_MODEL` para `oye run --agent vertex` (ver `docs/vertex-ai.md`).
