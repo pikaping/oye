@@ -20,6 +20,8 @@ Oye is an open source kit to test conversational agents with real colloquial Spa
 - [Corpus CI](corpus-ci.md): the GitHub Actions workflow that validates the corpus on pull requests.
 - [Corpus release](corpus-release.md): manual packaging steps, files to include and checksum verification for a corpus release.
 - [Dialogflow CX](dialogflow-cx.md): running the corpus against a Dialogflow CX agent.
+- [HTTP agent](http-agent.md): running the corpus against any agent over HTTP.
+- [Vertex AI](vertex-ai.md): running the corpus against a Gemini model on Vertex AI.
 - [Gemini variant generator](gemini-variants.md): generating synthetic colloquial variants from existing entries.
 - [Simulated multi-turn conversations](multiturn.md): `oye test --simulate` with the fake or Gemini user simulator.
 - [Testing](testing.md): what each integration suite covers and why `pytest` needs no credentials or network.

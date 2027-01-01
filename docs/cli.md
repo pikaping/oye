@@ -105,7 +105,7 @@ oye run --agent {fake,dialogflow,http,vertex} [PATH ...] [--format {markdown,jso
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
   `dialogflow` calls a real Dialogflow CX agent; `http` calls any agent over
-  HTTP; `vertex` talks to a Gemini model on Vertex AI (needs `oye[vertex]`,
+  HTTP (see [http-agent.md](http-agent.md)); `vertex` talks to a Gemini model on Vertex AI (needs `oye[vertex]`,
   see below).
 - `PATH`: JSONL files or directories (only `*.jsonl` files in a directory are
   used). Default: `corpus/data/`.
@@ -223,7 +223,7 @@ oye stats corpus/data
 `--agent vertex` needs `GOOGLE_CLOUD_PROJECT` and `VERTEX_AI_MODEL`, plus Google
 credentials (`GOOGLE_APPLICATION_CREDENTIALS` or Application Default
 Credentials). Optional: `VERTEX_AI_LOCATION` (default `us-central1`) and
-`VERTEX_AI_SYSTEM_PROMPT`. Install the SDK with `pip install "oye[vertex]"`.
+`VERTEX_AI_SYSTEM_PROMPT`. Install the SDK with `pip install "oye[vertex]"`. See [vertex-ai.md](vertex-ai.md).
 `--url`, `--timeout`, `--language` and `--environment` are rejected with this
 agent. For pricing see the
 [Vertex AI pricing page](https://cloud.google.com/vertex-ai/generative-ai/pricing).

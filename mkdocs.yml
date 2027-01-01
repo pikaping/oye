@@ -11,6 +11,8 @@ nav:
   - Multi-turn conversations: multiturn.md
   - Gemini variants: gemini-variants.md
   - Dialogflow CX: dialogflow-cx.md
+  - HTTP agent: http-agent.md
+  - Vertex AI: vertex-ai.md
   - Anonymization: anonymization.md
   - Corpus CI: corpus-ci.md
   - Corpus release: corpus-release.md
