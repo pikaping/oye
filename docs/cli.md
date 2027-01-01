@@ -46,7 +46,7 @@ oye validate corpus/data --strict --ignore region-concentration
 ## `oye test`
 
 ```bash
-oye test --agent {fake,dialogflow,http} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--url URL] [--timeout SECONDS] [--simulate] [--simulator {fake,gemini}] [--max-turns N] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
+oye test --agent {fake,dialogflow,http,vertex} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--url URL] [--timeout SECONDS] [--simulate] [--simulator {fake,gemini}] [--max-turns N] [--results-dir DIR] [--no-save] [--compare PREVIOUS.jsonl]
 ```
 
 Takes the same options as `oye run` (below): `--agent`, `PATH`, `--format`,
@@ -100,11 +100,13 @@ file with `--compare`.
 ## `oye run`
 
 ```bash
-oye run --agent {fake,dialogflow,http} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--url URL] [--timeout SECONDS] [--simulate] [--simulator {fake,gemini}] [--max-turns N]
+oye run --agent {fake,dialogflow,http,vertex} [PATH ...] [--format {markdown,json,html}] [--output FILE] [--fail-under RATE] [--limit N] [--seed S] [--language CODE] [--environment ENV] [--url URL] [--timeout SECONDS] [--simulate] [--simulator {fake,gemini}] [--max-turns N]
 ```
 
 - `--agent` (required): `fake` is an offline agent that needs nothing;
-  `dialogflow` calls a real Dialogflow CX agent.
+  `dialogflow` calls a real Dialogflow CX agent; `http` calls any agent over
+  HTTP; `vertex` talks to a Gemini model on Vertex AI (needs `oye[vertex]`,
+  see below).
 - `PATH`: JSONL files or directories (only `*.jsonl` files in a directory are
   used). Default: `corpus/data/`.
 - `--format`: `markdown` (default), `json` or `html`. The HTML report is a
@@ -124,7 +126,7 @@ oye run --agent {fake,dialogflow,http} [PATH ...] [--format {markdown,json,html}
 - `--language CODE`: language code sent to Dialogflow CX (default `es`).
 - `--environment ENV`: Dialogflow CX environment id (default: `DIALOGFLOW_CX_ENVIRONMENT`, or the draft environment). Both options are rejected with any agent other than `dialogflow`.
 - `--url URL`: endpoint of the generic HTTP agent (default: `OYE_HTTP_URL`). Only with `--agent http`.
-- `--timeout SECONDS`: per-request timeout for `--agent http` (default: 30).
+- `--timeout SECONDS`: per-request timeout for `--agent http` (default: 30). Rejected with `--agent vertex`.
 - `--simulate`: run multi-turn simulated conversations seeded from the corpus entries and print a text summary (conversations, turns, fallback turns, `fallback_end_rate`).  `oye test` also saves the conversations as JSONL in the results directory (see `oye test`).
 - `--simulator {fake,gemini}`: user simulator for `--simulate` (default: `fake`, offline). `gemini` needs `GEMINI_API_KEY` and `oye[gemini]`.
 - `--max-turns N`: maximum exchanges per simulated conversation (default: 6).  See [multiturn.md](multiturn.md).
@@ -215,3 +217,13 @@ Example:
 ```bash
 oye stats corpus/data
 ```
+
+## Vertex AI environment variables
+
+`--agent vertex` needs `GOOGLE_CLOUD_PROJECT` and `VERTEX_AI_MODEL`, plus Google
+credentials (`GOOGLE_APPLICATION_CREDENTIALS` or Application Default
+Credentials). Optional: `VERTEX_AI_LOCATION` (default `us-central1`) and
+`VERTEX_AI_SYSTEM_PROMPT`. Install the SDK with `pip install "oye[vertex]"`.
+`--url`, `--timeout`, `--language` and `--environment` are rejected with this
+agent. For pricing see the
+[Vertex AI pricing page](https://cloud.google.com/vertex-ai/generative-ai/pricing).

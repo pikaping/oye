@@ -22,6 +22,7 @@ oye = "oye.cli:main"
 dev = ["pytest>=8", "pyyaml>=6"]
 dialogflow = ["google-cloud-dialogflow-cx>=1"]
 gemini = ["google-genai>=1"]
+vertex = ["google-genai>=1"]
 docs = ["mkdocs>=1.5", "mkdocs-material>=9"]
 
 [tool.setuptools.packages.find]

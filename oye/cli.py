@@ -49,7 +49,7 @@ def _timeout(value: str) -> float:
 
 def _add_run_options(parser_: argparse.ArgumentParser) -> None:
     """Add the options shared by `oye run` and `oye test`."""
-    parser_.add_argument("--agent", choices=["fake", "dialogflow", "http"], required=True)
+    parser_.add_argument("--agent", choices=["fake", "dialogflow", "http", "vertex"], required=True)
     parser_.add_argument(
         "--url", default=None, metavar="URL",
         help="agent endpoint URL (default: $OYE_HTTP_URL); only with --agent http",
@@ -229,6 +229,10 @@ def _run(args: argparse.Namespace) -> int:
             from oye.test.fake import FakeAgent
 
             agent = FakeAgent()
+        elif args.agent == "vertex":
+            from oye.test.vertex_ai import VertexAIAgent
+
+            agent = VertexAIAgent()  # configured from the environment
         elif args.agent == "http":
             from oye.test.http_agent import HTTPAgent
 
