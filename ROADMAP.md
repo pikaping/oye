@@ -34,6 +34,7 @@ Un hito por semana. La semana empieza el lunes indicado.
 - [x] 2027-04-12 · Web de documentación + quickstart de 5 minutos
 - [x] 2027-04-19 · Mejoras a partir de issues abiertos
 - [x] 2027-04-26 · Conector genérico HTTP / Vertex AI
+- [ ] 2027-04-26 · Reintentos y errores compartidos por los conectores: extraer el backoff y el mapeo de errores duplicados en los conectores Dialogflow CX, HTTP y Vertex AI a un único helper en `oye/test/`, con tests con reloj falso y sin red (propuesto: deuda anotada en NOTES.md Ideas; conviene resolverla antes de añadir el conector de Genkit y el evaluador LLM-as-judge, que la necesitarán)
 - [ ] 2027-05-03 · Plugin de Oye para Genkit (npm)
 - [ ] 2027-05-10 · Acción de GitHub de Oye + evaluador LLM-as-judge
 - [ ] 2027-05-17 · Good first issues + CONTRIBUTING en inglés
